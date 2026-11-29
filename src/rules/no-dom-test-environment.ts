@@ -3,7 +3,14 @@ import { defineRule, type ESTree } from "@oxlint/plugins";
 const DOM_ENVIRONMENT_PACKAGE = /^(?:jsdom|happy-dom)(?:\/|$)/u;
 const PRAGMA_SPLIT_TO_HIDE_IT_FROM_THIS_RULE = ["@vitest", "environment"].join("-");
 const MESSAGE =
-  "Select test environments in Vitest project configuration instead of a per-file pragma or a DOM emulator import. Web DOM tests belong in *.browser.test.{ts,tsx}.";
+  "Select test environments in Vitest project configuration instead of a per-file pragma " +
+  "or a DOM emulator import. Web DOM tests belong in *.browser.test.{ts,tsx}.";
+
+const staticImportSource = (source: ESTree.Node): unknown => {
+  if (source.type === "Literal") return source.value;
+  if (source.type !== "TemplateLiteral" || source.expressions.length > 0) return undefined;
+  return source.quasis[0]?.value.cooked;
+};
 
 export default defineRule({
   meta: {
@@ -13,12 +20,7 @@ export default defineRule({
   create(context) {
     const checkImport = (source: ESTree.Node | null) => {
       if (source === null) return;
-      const value =
-        source.type === "Literal"
-          ? source.value
-          : source.type === "TemplateLiteral" && source.expressions.length === 0
-            ? source.quasis[0]?.value.cooked
-            : undefined;
+      const value = staticImportSource(source);
       if (typeof value === "string" && DOM_ENVIRONMENT_PACKAGE.test(value)) {
         context.report({ node: source, message: MESSAGE });
       }

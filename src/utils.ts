@@ -1,4 +1,4 @@
-import type { ESTree } from "@oxlint/plugins";
+import type { ESTree, Scope, Variable } from "@oxlint/plugins";
 import * as Option from "effect/Option";
 
 type ExpressionWrapper =
@@ -10,10 +10,11 @@ type ExpressionWrapper =
 
 type AstNode = ESTree.Node;
 
+export const isAstNode = (node: unknown): node is AstNode =>
+  typeof node === "object" && node !== null && "type" in node && typeof node.type === "string";
+
 const asAstNode = (node: unknown): Option.Option<AstNode> =>
-  typeof node === "object" && node !== null && "type" in node && typeof node.type === "string"
-    ? Option.some(node as AstNode)
-    : Option.none();
+  isAstNode(node) ? Option.some(node) : Option.none();
 
 const isExpressionWrapper = (node: AstNode): node is ExpressionWrapper =>
   node.type === "ChainExpression" ||
@@ -82,3 +83,17 @@ export const maxLinesSchema = (defaultMax: number) => [
     additionalProperties: false,
   },
 ];
+
+export function findVariable(innermost: Scope, name: string): Option.Option<Variable> {
+  for (let scope: Scope | null = innermost; scope !== null; scope = scope.upper) {
+    const variable = scope.set.get(name);
+    if (variable !== undefined) return Option.some(variable);
+  }
+  return Option.none();
+}
+
+export function importedName(specifier: ESTree.ImportSpecifier): string {
+  return specifier.imported.type === "Identifier"
+    ? specifier.imported.name
+    : specifier.imported.value;
+}

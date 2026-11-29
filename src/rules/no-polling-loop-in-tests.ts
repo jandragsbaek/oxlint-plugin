@@ -1,7 +1,7 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 import * as Option from "effect/Option";
 
-import { getPropertyName, isIdentifier, unwrapExpression } from "../utils.ts";
+import { getPropertyName, isAstNode, isIdentifier, unwrapExpression } from "../utils.ts";
 
 const TEST_FILE_PATTERN = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
 const FUNCTIONS = new Set(["ArrowFunctionExpression", "FunctionExpression", "FunctionDeclaration"]);
@@ -12,16 +12,18 @@ const MESSAGE =
 
 type LoopNode = ESTree.ForStatement | ESTree.WhileStatement | ESTree.DoWhileStatement;
 
-const isNode = (value: unknown): value is ESTree.Node =>
-  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
+const isFunctionNode = (
+  node: ESTree.Node,
+): node is ESTree.ArrowFunctionExpression | ESTree.Function => FUNCTIONS.has(node.type);
 
 const someDescendantOutsideNestedFunctions = (
   node: unknown,
   match: (node: ESTree.Node) => boolean,
 ): boolean => {
-  if (Array.isArray(node))
+  if (Array.isArray(node)) {
     return node.some((child) => someDescendantOutsideNestedFunctions(child, match));
-  if (!isNode(node)) return false;
+  }
+  if (!isAstNode(node)) return false;
   if (match(node)) return true;
   if (FUNCTIONS.has(node.type)) return false;
   for (const [key, value] of Object.entries(node)) {
@@ -69,15 +71,15 @@ const isPromiseResolveOrTimerPromise = (node: unknown): boolean => {
   }
   const [executor] = value.arguments;
   if (isTimerReference(executor)) return true;
-  if (!isNode(executor) || !FUNCTIONS.has(executor.type)) return false;
+  if (!isAstNode(executor) || !isFunctionNode(executor)) return false;
   return someDescendantOutsideNestedFunctions(
-    (executor as ESTree.ArrowFunctionExpression).body,
+    executor.body,
     (child) => child.type === "CallExpression" && isTimerReference(child.callee),
   );
 };
 
 const thunkReturnsTick = (node: unknown): boolean => {
-  if (!isNode(node) || node.type !== "ArrowFunctionExpression") return false;
+  if (!isAstNode(node) || node.type !== "ArrowFunctionExpression") return false;
   const body = node.body;
   if (body.type !== "BlockStatement") return isPromiseResolveOrTimerPromise(body);
   const last = body.body.at(-1);

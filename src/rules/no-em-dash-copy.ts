@@ -13,7 +13,7 @@ export default defineRule({
   },
   create(context) {
     const check = (node: ESTree.Node, text: string | null | undefined) => {
-      if (text?.includes(EM_DASH)) context.report({ node, message: MESSAGE });
+      if ((text ?? "").includes(EM_DASH)) context.report({ node, message: MESSAGE });
     };
     return {
       Literal(node) {

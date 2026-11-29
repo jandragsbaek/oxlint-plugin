@@ -86,24 +86,28 @@ const excludesTestServices = (chain: CalleeChain) =>
     }),
   );
 
+const calleeChainOfCallTaking = (
+  current: ESTree.Node,
+  argument: ESTree.Node,
+): Option.Option<CalleeChain> => {
+  if (current.type !== "CallExpression") return Option.none();
+  if (!current.arguments.some((candidate) => candidate === argument)) return Option.none();
+  return flattenCalleeChain(current.callee);
+};
+
+const isLiveLayerBlock = (chain: CalleeChain) => isLayerBlock(chain) && excludesTestServices(chain);
+
 const clockOfNearestEnclosingTest = (node: ESTree.Node): Option.Option<Tester> => {
   let child: ESTree.Node = node;
   let current = node.parent;
   let tester: Option.Option<Tester> = Option.none();
   while (current) {
-    if (
-      current.type === "CallExpression" &&
-      current.arguments.some((argument) => argument === child)
-    ) {
-      const chain = flattenCalleeChain(current.callee);
-      if (Option.isSome(chain)) {
-        if (Option.isNone(tester)) {
-          tester = testerKind(chain.value);
-          if (Option.isSome(tester) && tester.value !== "effect") return tester;
-        } else if (isLayerBlock(chain.value) && excludesTestServices(chain.value)) {
-          return Option.some("live");
-        }
-      }
+    const chain = calleeChainOfCallTaking(current, child);
+    if (Option.isSome(chain) && Option.isNone(tester)) {
+      tester = testerKind(chain.value);
+      if (Option.isSome(tester) && tester.value !== "effect") return tester;
+    } else if (Option.isSome(chain) && isLiveLayerBlock(chain.value)) {
+      return Option.some("live");
     }
     child = current;
     current = current.parent;
@@ -162,6 +166,54 @@ const isInsidePromiseExecutor = (node: ESTree.Node): boolean => {
   return false;
 };
 
+interface TimerPromiseImports {
+  readonly locals: Set<string>;
+  readonly namespaces: Set<string>;
+}
+
+const recordTimerPromiseImports = (
+  node: ESTree.ImportDeclaration,
+  imports: TimerPromiseImports,
+) => {
+  if (!TIMER_PROMISES_MODULES.has(node.source.value)) return;
+  for (const specifier of node.specifiers) {
+    if (specifier.type === "ImportNamespaceSpecifier") {
+      imports.namespaces.add(specifier.local.name);
+    } else if (specifier.type === "ImportSpecifier") {
+      const imported = getPropertyName(specifier.imported);
+      if (Option.isSome(imported) && TIMER_FUNCTIONS.has(imported.value)) {
+        imports.locals.add(specifier.local.name);
+      }
+    }
+  }
+};
+
+const isTimerPromiseCall = (callee: unknown, imports: TimerPromiseImports) => {
+  const expression = unwrapExpression(callee);
+  if (Option.isNone(expression)) return false;
+  if (expression.value.type === "Identifier") {
+    return imports.locals.has(expression.value.name);
+  }
+  return Option.match(memberCallName(callee), {
+    onNone: () => false,
+    onSome: ([object, property]) => imports.namespaces.has(object) && TIMER_FUNCTIONS.has(property),
+  });
+};
+
+const isCallbackTimer = (callee: unknown, imports: TimerPromiseImports) => {
+  const expression = unwrapExpression(callee);
+  return (
+    Option.isSome(expression) &&
+    expression.value.type === "Identifier" &&
+    TIMER_FUNCTIONS.has(expression.value.name) &&
+    !imports.locals.has(expression.value.name)
+  );
+};
+
+const isRealClockWait = (object: string, property: string) =>
+  (object === "Effect" && (property === "sleep" || property === "delay")) ||
+  (object === "Schedule" && SCHEDULE_WAITS.has(property));
+
 export default defineRule({
   meta: {
     type: "problem",
@@ -174,52 +226,16 @@ export default defineRule({
     if (!TEST_FILE_PATTERN.test(context.filename)) return {};
     let drivesTestClock = false;
     const reportsUnlessFileDrivesTestClock: Array<{ node: ESTree.Node; message: string }> = [];
-    const timerPromiseLocals = new Set<string>();
-    const timerPromiseNamespaces = new Set<string>();
-
-    const isTimerPromiseCall = (callee: unknown) => {
-      const expression = unwrapExpression(callee);
-      if (Option.isNone(expression)) return false;
-      if (expression.value.type === "Identifier") {
-        return timerPromiseLocals.has(expression.value.name);
-      }
-      return Option.match(memberCallName(callee), {
-        onNone: () => false,
-        onSome: ([object, property]) =>
-          timerPromiseNamespaces.has(object) && TIMER_FUNCTIONS.has(property),
-      });
-    };
-
-    const isCallbackTimer = (callee: unknown) => {
-      const expression = unwrapExpression(callee);
-      return (
-        Option.isSome(expression) &&
-        expression.value.type === "Identifier" &&
-        TIMER_FUNCTIONS.has(expression.value.name) &&
-        !timerPromiseLocals.has(expression.value.name)
-      );
-    };
+    const imports: TimerPromiseImports = { locals: new Set(), namespaces: new Set() };
 
     return {
-      ImportDeclaration(node) {
-        if (!TIMER_PROMISES_MODULES.has(node.source.value)) return;
-        for (const specifier of node.specifiers) {
-          if (specifier.type === "ImportNamespaceSpecifier") {
-            timerPromiseNamespaces.add(specifier.local.name);
-          } else if (specifier.type === "ImportSpecifier") {
-            const imported = getPropertyName(specifier.imported);
-            if (Option.isSome(imported) && TIMER_FUNCTIONS.has(imported.value)) {
-              timerPromiseLocals.add(specifier.local.name);
-            }
-          }
-        }
-      },
+      ImportDeclaration: (node) => recordTimerPromiseImports(node, imports),
       CallExpression(node) {
         const reportFor = (message: string) => context.report({ node: node.callee, message });
 
         if (
-          isTimerPromiseCall(node.callee) ||
-          (isCallbackTimer(node.callee) && isInsidePromiseExecutor(node))
+          isTimerPromiseCall(node.callee, imports) ||
+          (isCallbackTimer(node.callee, imports) && isInsidePromiseExecutor(node))
         ) {
           const tester = clockOfNearestEnclosingTest(node);
           reportFor(
@@ -237,12 +253,8 @@ export default defineRule({
           drivesTestClock = true;
           return;
         }
+        if (!isRealClockWait(object, property)) return;
         const isSleep = object === "Effect" && property === "sleep";
-        const isWait =
-          isSleep ||
-          (object === "Effect" && property === "delay") ||
-          (object === "Schedule" && SCHEDULE_WAITS.has(property));
-        if (!isWait) return;
 
         const tester = clockOfNearestEnclosingTest(node);
         const inSharedHelperThatMayServeTestClockTests = Option.isNone(tester);

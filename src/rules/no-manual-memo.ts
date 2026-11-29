@@ -63,8 +63,9 @@ export default defineRule({
         if (
           typeof node.directive !== "string" ||
           !DIRECTIVES_THAT_HIDE_COMPILER_BAILOUTS.has(node.directive)
-        )
+        ) {
           return;
+        }
         context.report({
           node,
           message:

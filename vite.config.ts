@@ -1,8 +1,9 @@
 import "vite-plus/test/config";
 import { defineConfig } from "vite-plus";
 
-import { effect, recommended, tests } from "./src/presets.ts";
+import { effect, recommended, tests, tigerStyle } from "./src/presets.ts";
 
+const RUNNING_IN_CI = (process.env["CI"] ?? "") !== "";
 const BUILD_OUTPUT = ["dist", "node_modules", "pnpm-lock.yaml", "*.tsbuildinfo"];
 const BUNDLED_SO_CONSUMERS_INSTALL_NOTHING_ELSE = ["@oxlint/plugins", "effect"];
 const FORMAT_FIRST_SO_LINT_READS_THE_FORMATTED_FILE = "vp fmt --no-error-on-unmatched-pattern";
@@ -14,7 +15,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     hookTimeout: 60_000,
     testTimeout: 60_000,
-    allowOnly: !process.env.CI,
+    allowOnly: !RUNNING_IN_CI,
     retry: 0,
   },
   pack: {
@@ -32,7 +33,7 @@ export default defineConfig({
     sortPackageJson: {},
   },
   lint: {
-    extends: [recommended, tests, effect],
+    extends: [recommended, tigerStyle, tests, effect],
     ignorePatterns: BUILD_OUTPUT,
     overrides: [
       {

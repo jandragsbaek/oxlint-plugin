@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- `tigerStyle` preset: TigerBeetle's TIGER_STYLE.md, as far as built-in Oxlint rules reach.
+  Categories at `error`, warnings fail the run, type-aware rules on, and limits on function
+  length (70 lines), block depth, parameters and nested callbacks. See README, TigerStyle.
+  Opt in with `extends: [recommended, tigerStyle]`.
+
 ## 0.2.0
 
 ### Breaking

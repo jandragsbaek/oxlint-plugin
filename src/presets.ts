@@ -81,6 +81,73 @@ export const recommended: OxlintConfig = {
   },
 };
 
+const FUNCTION_LINES_MAX_SO_A_FUNCTION_FITS_ON_ONE_SCREEN = 70;
+
+const tigerStyleKeepsElseIfTreesAndMainFirst = {
+  "eslint/no-else-return": "off",
+  "eslint/no-lonely-if": "off",
+  "eslint/no-use-before-define": "off",
+  "unicorn/no-lonely-if": "off",
+} as const;
+
+export const tigerStyle: OxlintConfig = {
+  plugins: ["eslint", "oxc", "unicorn", "typescript"],
+  categories: {
+    correctness: "error",
+    suspicious: "error",
+    perf: "error",
+  },
+  rules: {
+    "eslint/curly": ["error", "multi-line"],
+    "eslint/max-depth": ["error", { max: 3 }],
+    "eslint/max-lines-per-function": [
+      "error",
+      {
+        max: FUNCTION_LINES_MAX_SO_A_FUNCTION_FITS_ON_ONE_SCREEN,
+        skipBlankLines: true,
+        skipComments: true,
+        IIFEs: false,
+      },
+    ],
+    "eslint/max-nested-callbacks": ["error", { max: 3 }],
+    "eslint/max-params": ["error", { max: 3 }],
+    "eslint/no-await-in-loop": "error",
+    "eslint/no-bitwise": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-implicit-coercion": "error",
+    "eslint/no-negated-condition": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "eslint/radix": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-this-alias": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/strict-boolean-expressions": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "unicorn/no-negation-in-equality-check": "error",
+    "unicorn/no-new-buffer": "error",
+    "unicorn/require-array-join-separator": "error",
+    "unicorn/require-number-to-fixed-digits-argument": "error",
+    ...tigerStyleKeepsElseIfTreesAndMainFirst,
+  },
+  overrides: [
+    {
+      files: TEST_FILES,
+      rules: { "eslint/max-lines-per-function": "off", "eslint/max-nested-callbacks": "off" },
+    },
+  ],
+  options: {
+    typeAware: true,
+    denyWarnings: true,
+    reportUnusedDisableDirectives: "error",
+  },
+};
+
 export const tests: OxlintConfig = {
   jsPlugins,
   rules: {

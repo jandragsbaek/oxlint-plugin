@@ -34,8 +34,9 @@ const memberPath = (node: unknown): Option.Option<ReadonlyArray<string>> => {
   if (Option.isNone(expression)) return Option.none();
   if (expression.value.type === "Identifier") return Option.some([expression.value.name]);
   if (expression.value.type !== "MemberExpression") return Option.none();
-  if (expression.value.computed && !isStringLiteral(expression.value.property))
+  if (expression.value.computed && !isStringLiteral(expression.value.property)) {
     return Option.none();
+  }
   const property = getPropertyName(expression.value.property);
   if (Option.isNone(property)) return Option.none();
   return Option.map(memberPath(expression.value.object), (path) => [...path, property.value]);
