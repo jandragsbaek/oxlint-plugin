@@ -60,33 +60,40 @@ function hasIsInSubjectPositionOfNotIsOrWhere(selector: string, from: number): b
   return true;
 }
 
+function compoundBeforeHas(selector: string, hasIndex: number): string {
+  let compound = "";
+  let depth = 0;
+  let subjectEnd = closingParen(selector, hasIndex + ":has".length) + 1;
+  let skippingOtherSelectorListBranch = false;
+  for (let position = hasIndex - 1; position >= 0; position--) {
+    const char = selector[position] ?? "";
+    if (char === ")") {
+      depth++;
+    } else if (char === "(" && depth > 0) {
+      depth--;
+    } else if (char === "(") {
+      if (!hasIsInSubjectPositionOfNotIsOrWhere(selector, subjectEnd)) break;
+      skippingOtherSelectorListBranch = false;
+      subjectEnd = closingParen(selector, position) + 1;
+    } else if (depth === 0 && char === ",") {
+      skippingOtherSelectorListBranch = true;
+      continue;
+    } else if (depth === 0 && !skippingOtherSelectorListBranch && COMBINATOR_PATTERN.test(char)) {
+      break;
+    }
+    if (!skippingOtherSelectorListBranch) compound = char + compound;
+  }
+  return compound;
+}
+
 function hasCompounds(selector: string): string[] {
   const compounds: string[] = [];
-  let index = selector.indexOf(":has(");
-  while (index !== -1) {
-    let compound = "";
-    let depth = 0;
-    let subjectEnd = closingParen(selector, index + ":has".length) + 1;
-    let skippingOtherSelectorListBranch = false;
-    for (let position = index - 1; position >= 0; position--) {
-      const char = selector[position] ?? "";
-      if (char === ")") depth++;
-      else if (char === "(") {
-        if (depth > 0) depth--;
-        else {
-          if (!hasIsInSubjectPositionOfNotIsOrWhere(selector, subjectEnd)) break;
-          skippingOtherSelectorListBranch = false;
-          subjectEnd = closingParen(selector, position) + 1;
-        }
-      } else if (depth === 0 && char === ",") {
-        skippingOtherSelectorListBranch = true;
-        continue;
-      } else if (depth === 0 && !skippingOtherSelectorListBranch && COMBINATOR_PATTERN.test(char))
-        break;
-      if (!skippingOtherSelectorListBranch) compound = char + compound;
-    }
-    compounds.push(compound);
-    index = selector.indexOf(":has(", index + 1);
+  for (
+    let index = selector.indexOf(":has(");
+    index !== -1;
+    index = selector.indexOf(":has(", index + 1)
+  ) {
+    compounds.push(compoundBeforeHas(selector, index));
   }
   return compounds;
 }
@@ -110,6 +117,16 @@ function withoutNegations(compound: string): string {
   return result;
 }
 
+function hasSelector(prefix: string, relative: string, owner: string): string {
+  if (ANCESTOR_PREFIX.test(prefix)) {
+    return `:is(${relative.replaceAll(TAILWIND_ELEMENT_WITH_THE_CLASS, "*")}) .self`;
+  }
+  if (relative.includes(TAILWIND_ELEMENT_WITH_THE_CLASS)) {
+    return relative.replaceAll(TAILWIND_ELEMENT_WITH_THE_CLASS, owner);
+  }
+  return `${owner}:is(${relative})`;
+}
+
 function findUnscopedHasVariants(text: string): string[] {
   if (!text.toLowerCase().includes(":has(")) return [];
   const offenders: string[] = [];
@@ -121,12 +138,7 @@ function findUnscopedHasVariants(text: string): string[] {
         .replace(QUOTED_PATTERN, '""')
         .replaceAll(TAILWIND_SPACE, " ");
       const owner = GROUP_OR_PEER_ELEMENT_PREFIX.test(prefix) ? ".group" : ".self";
-      const selector = ANCESTOR_PREFIX.test(prefix)
-        ? `:is(${relative.replaceAll(TAILWIND_ELEMENT_WITH_THE_CLASS, "*")}) .self`
-        : relative.includes(TAILWIND_ELEMENT_WITH_THE_CLASS)
-          ? relative.replaceAll(TAILWIND_ELEMENT_WITH_THE_CLASS, owner)
-          : `${owner}:is(${relative})`;
-      const unscoped = hasCompounds(selector).some((compound) => {
+      const unscoped = hasCompounds(hasSelector(prefix, relative, owner)).some((compound) => {
         const anchor = withoutNegations(compound);
         return (
           !CLASS_ID_ATTRIBUTE_OR_LEADING_TAG.test(anchor) || ROOT_COMPOUND_PATTERN.test(anchor)

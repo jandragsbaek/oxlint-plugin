@@ -70,7 +70,7 @@ const isStringLiteral = (node: unknown) =>
 
 const enclosingStatement = (node: ESTree.Node): ESTree.Node => {
   let current: ESTree.Node = node;
-  while (current.parent && !/(?:Statement|Declaration)$/u.test(current.type)) {
+  while (current.parent !== null && !/(?:Statement|Declaration)$/u.test(current.type)) {
     current = current.parent;
   }
   return current;

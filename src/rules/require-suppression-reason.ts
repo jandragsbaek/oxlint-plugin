@@ -14,7 +14,7 @@ export default defineRule({
     return {
       Program() {
         for (const directive of sourceCode.getDisableDirectives().directives) {
-          if (directive.type === "enable" || directive.justification.trim()) continue;
+          if (directive.type === "enable" || directive.justification.trim() !== "") continue;
           context.report({
             loc: directive.node.loc,
             message: "Say why: end the directive with `-- <reason>`.",
@@ -23,7 +23,7 @@ export default defineRule({
 
         for (const comment of sourceCode.getAllComments()) {
           const after = TS_DIRECTIVE_PATTERN.exec(comment.value)?.[1];
-          if (after === undefined || after.replace(/^[\s:-]+/u, "").trim()) continue;
+          if (after === undefined || after.replace(/^[\s:-]+/u, "").trim() !== "") continue;
           context.report({
             loc: comment.loc,
             message: "Say why: write the reason after the directive, on the same comment.",

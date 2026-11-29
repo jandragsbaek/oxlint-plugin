@@ -48,6 +48,7 @@ them all.
 | Preset                        | For                                                                                                                                                                                                |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `recommended`                 | Any TypeScript project. Built-in rule choices, plus `max-file-lines`, `max-file-lines-hard`, `namespace-node-imports`, `no-explanatory-comments`, `no-unscoped-has`, `require-suppression-reason`. |
+| `tigerStyle`                  | Projects that want [TigerStyle](#tigerstyle): strict limits, type-aware rules, warnings fail. Use with `recommended`.                                                                              |
 | `tests`                       | Projects with Vitest tests. The rules read the filename and check only test files.                                                                                                                 |
 | `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files.                                                                                                             |
 | `react`                       | React projects. Strict hook and render rules, and `no-unreasoned-state-sync`.                                                                                                                      |
@@ -72,6 +73,41 @@ extends: [
     message: "Move this text to apps/web/src/i18n and read it with useT().",
   }),
 ],
+```
+
+### TigerStyle
+
+`tigerStyle` applies TigerBeetle's
+[TIGER_STYLE.md](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md) to
+TypeScript, as far as built-in Oxlint rules reach:
+
+- The `correctness`, `suspicious` and `perf` categories are errors, and any warning fails the run
+  (`denyWarnings`).
+- Limits: 70 lines per function, counting blank lines and comments; block depth 3; 3
+  parameters; 3 nested callbacks. Test files skip the function length and callback limits.
+- Simple control flow: braces on each `if` that spans lines, no nested ternaries, no negated
+  conditions with an `else`. `no-lonely-if` and `no-else-return` stay off, so `else { if }` trees
+  are allowed.
+- Every error is handled: no floating or misused promises, throw only errors, exhaustive
+  `switch`, no non-null assertions, strict boolean conditions (no strings, numbers or nullable objects as conditions).
+- Explicit options and intent: `radix`, sort comparators, join separators, no bitwise or implicit
+  coercion, no `await` in loops.
+
+The type-aware rules need `oxlint-tsgolint`. [Vite+](https://viteplus.dev) ships it; with plain
+Oxlint, add it to the project. The preset turns on `typeAware` for you.
+
+Turn on these compiler options too; a lint preset cannot set them:
+
+```json
+"strict": true,
+"noUncheckedIndexedAccess": true,
+"exactOptionalPropertyTypes": true,
+"noImplicitOverride": true,
+"noImplicitReturns": true,
+"noFallthroughCasesInSwitch": true,
+"noPropertyAccessFromIndexSignature": true,
+"allowUnreachableCode": false,
+"allowUnusedLabels": false
 ```
 
 ### Rules

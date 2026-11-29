@@ -67,9 +67,11 @@ export default defineRule({
         for (const comment of comments) {
           if (comment.range[0] >= firstCodeStart) break;
           const block = headerBlocks.at(-1);
-          if (block !== undefined && continuesLineComment(block.at(-1), comment))
+          if (block !== undefined && continuesLineComment(block.at(-1), comment)) {
             block.push(comment);
-          else headerBlocks.push([comment]);
+          } else {
+            headerBlocks.push([comment]);
+          }
         }
         for (const block of headerBlocks) {
           if (block.some(isLicenseNotice)) {
@@ -77,19 +79,18 @@ export default defineRule({
           }
         }
 
-        const reported: Array<Array<ESTree.Comment>> = [];
+        const reported: Array<{ first: ESTree.Comment; last: ESTree.Comment }> = [];
         for (const comment of comments) {
           if (licenseHeader.has(comment) || isToolDirective(comment)) continue;
           const group = reported.at(-1);
-          if (group !== undefined && continuesLineComment(group.at(-1), comment))
-            group.push(comment);
-          else reported.push([comment]);
+          if (group !== undefined && continuesLineComment(group.last, comment)) {
+            group.last = comment;
+          } else {
+            reported.push({ first: comment, last: comment });
+          }
         }
-        for (const group of reported) {
-          context.report({
-            loc: { start: group[0]!.loc.start, end: group.at(-1)!.loc.end },
-            message: MESSAGE,
-          });
+        for (const { first, last } of reported) {
+          context.report({ loc: { start: first.loc.start, end: last.loc.end }, message: MESSAGE });
         }
       },
     };

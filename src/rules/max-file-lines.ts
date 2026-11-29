@@ -23,7 +23,7 @@ export default defineRule({
         context.report({
           loc: {
             start: { line: max + 1, column: 0 },
-            end: { line: lines.length, column: lines.at(-1)!.length },
+            end: { line: lines.length, column: (lines.at(-1) ?? "").length },
           },
           message:
             `This file has ${count} lines; the cap is ${max}. Split it by responsibility. ` +

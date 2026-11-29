@@ -1,5 +1,7 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 
+import { isAstNode } from "../utils.ts";
+
 const HOOK_NAME = /^use[A-Z]/;
 const HOOK_CALLEE_OR_REACT_19_USE = /^use([A-Z]|$)/;
 
@@ -25,14 +27,13 @@ function isHookCallee(callee: ESTree.Node): boolean {
 }
 
 function callsHookOutsideNestedFunctions(node: unknown, root: unknown): boolean {
-  if (typeof node !== "object" || node === null) return false;
-  if (Array.isArray(node))
+  if (Array.isArray(node)) {
     return node.some((child) => callsHookOutsideNestedFunctions(child, root));
-  if (!("type" in node) || typeof node.type !== "string") return false;
-  const typed = node as ESTree.Node;
-  if (typed !== root && isFunctionNode(typed)) return false;
-  if (typed.type === "CallExpression" && isHookCallee(typed.callee)) return true;
-  for (const [key, value] of Object.entries(typed)) {
+  }
+  if (!isAstNode(node)) return false;
+  if (node !== root && isFunctionNode(node)) return false;
+  if (node.type === "CallExpression" && isHookCallee(node.callee)) return true;
+  for (const [key, value] of Object.entries(node)) {
     if (key === "parent") continue;
     if (callsHookOutsideNestedFunctions(value, root)) return true;
   }
@@ -59,7 +60,7 @@ export default defineRule({
     };
     return {
       FunctionDeclaration(node) {
-        if (node.id) check(node.id.name, node, node.id);
+        if (node.id !== null) check(node.id.name, node, node.id);
       },
       VariableDeclarator(node) {
         if (node.id.type !== "Identifier" || node.init == null) return;

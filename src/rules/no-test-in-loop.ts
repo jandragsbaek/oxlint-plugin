@@ -33,7 +33,7 @@ const testCallName = (callee: unknown): Option.Option<string> => {
 
 const isInsideLoop = (node: ESTree.Node): boolean => {
   let current = node.parent;
-  while (current) {
+  while (current !== null) {
     if (LOOPS.has(current.type)) return true;
     if (FUNCTIONS.has(current.type)) return false;
     current = current.parent;
