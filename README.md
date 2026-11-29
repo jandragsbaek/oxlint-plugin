@@ -83,13 +83,13 @@ TypeScript, as far as built-in Oxlint rules reach:
 
 - The `correctness`, `suspicious` and `perf` categories are errors, and any warning fails the run
   (`denyWarnings`).
-- Limits: 70 lines per function (off in test files), block depth 3, 3 parameters, 3 nested
-  callbacks.
+- Limits: 70 lines per function, counting blank lines and comments; block depth 3; 3
+  parameters; 3 nested callbacks. Test files skip the function length and callback limits.
 - Simple control flow: braces on each `if` that spans lines, no nested ternaries, no negated
   conditions with an `else`. `no-lonely-if` and `no-else-return` stay off, so `else { if }` trees
   are allowed.
 - Every error is handled: no floating or misused promises, throw only errors, exhaustive
-  `switch`, no non-null assertions, strict boolean conditions.
+  `switch`, no non-null assertions, strict boolean conditions (no strings, numbers or nullable objects as conditions).
 - Explicit options and intent: `radix`, sort comparators, join separators, no bitwise or implicit
   coercion, no `await` in loops.
 

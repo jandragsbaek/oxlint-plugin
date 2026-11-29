@@ -60,7 +60,7 @@ export default defineRule({
     };
     return {
       FunctionDeclaration(node) {
-        if (node.id) check(node.id.name, node, node.id);
+        if (node.id !== null) check(node.id.name, node, node.id);
       },
       VariableDeclarator(node) {
         if (node.id.type !== "Identifier" || node.init == null) return;

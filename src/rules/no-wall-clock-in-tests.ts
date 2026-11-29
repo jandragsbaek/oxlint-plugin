@@ -63,7 +63,7 @@ const isMockingCall = (callee: unknown): boolean => {
 const seedsFakeTimeThroughAMock = (node: ESTree.Node): boolean => {
   let child: ESTree.Node = node;
   let current = node.parent;
-  while (current) {
+  while (current !== null) {
     if (
       current.type === "CallExpression" &&
       current.callee !== child &&

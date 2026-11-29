@@ -101,7 +101,7 @@ const clockOfNearestEnclosingTest = (node: ESTree.Node): Option.Option<Tester> =
   let child: ESTree.Node = node;
   let current = node.parent;
   let tester: Option.Option<Tester> = Option.none();
-  while (current) {
+  while (current !== null) {
     const chain = calleeChainOfCallTaking(current, child);
     if (Option.isSome(chain) && Option.isNone(tester)) {
       tester = testerKind(chain.value);
@@ -138,12 +138,12 @@ const LOOPS = new Set([
 
 const isUnconditionalStatementOfLoopBody = (node: ESTree.Node): boolean => {
   let statement: ESTree.Node | null = node.parent;
-  while (statement && statement.type !== "ExpressionStatement") {
+  while (statement !== null && statement.type !== "ExpressionStatement") {
     if (FUNCTIONS.has(statement.type)) return false;
     statement = statement.parent;
   }
-  const block = statement?.parent;
-  if (!block) return false;
+  const block = statement?.parent ?? null;
+  if (block === null) return false;
   if (LOOPS.has(block.type)) return true;
   return block.type === "BlockStatement" && block.parent !== null && LOOPS.has(block.parent.type);
 };
@@ -159,7 +159,7 @@ const isPromiseExecutor = (fn: ESTree.Node) => {
 
 const isInsidePromiseExecutor = (node: ESTree.Node): boolean => {
   let current = node.parent;
-  while (current) {
+  while (current !== null) {
     if (FUNCTIONS.has(current.type)) return isPromiseExecutor(current);
     current = current.parent;
   }
