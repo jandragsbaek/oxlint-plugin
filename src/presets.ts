@@ -152,16 +152,61 @@ export const tigerStyle: OxlintConfig = {
   },
 };
 
+const ASSERTION_FUNCTIONS = ["expect", "expectTypeOf", "assert", "assert.*", "NodeAssert.*"];
+const PASSES_FOR_ALMOST_ANY_VALUE =
+  "Passes for almost any value. Assert the exact value the code must give.";
+
+const skipFocusAndTodoBelongToNoTestTimeoutOrUnreasonedSkip = {
+  "vitest/no-disabled-tests": "off",
+  "vitest/no-focused-tests": "off",
+  "vitest/warn-todo": "off",
+} as const;
+
 export const tests: OxlintConfig = {
+  plugins: ["vitest"],
   jsPlugins,
   rules: {
+    "jandragsbaek/no-constant-test": "error",
     "jandragsbaek/no-dom-test-environment": "error",
+    "jandragsbaek/no-float-noise-oracle": "error",
+    "jandragsbaek/no-mock-echo": "error",
+    "jandragsbaek/no-mocked-subject": "error",
     "jandragsbaek/no-polling-loop-in-tests": "error",
     "jandragsbaek/no-real-time-wait-in-tests": "error",
+    "jandragsbaek/no-swallowed-assertion": "error",
+    "jandragsbaek/no-tautological-assertion": "error",
     "jandragsbaek/no-test-in-loop": "error",
     "jandragsbaek/no-test-timeout-or-unreasoned-skip": "error",
+    "jandragsbaek/no-vacuous-matcher": "error",
     "jandragsbaek/no-wall-clock-in-tests": "error",
   },
+  overrides: [
+    {
+      files: TEST_FILES,
+      rules: {
+        ...skipFocusAndTodoBelongToNoTestTimeoutOrUnreasonedSkip,
+        "vitest/require-mock-type-parameters": "off",
+        "vitest/expect-expect": ["error", { assertFunctionNames: ASSERTION_FUNCTIONS }],
+        "vitest/no-conditional-expect": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/no-restricted-matchers": [
+          "error",
+          {
+            toBeDefined: PASSES_FOR_ALMOST_ANY_VALUE,
+            toBeTruthy: PASSES_FOR_ALMOST_ANY_VALUE,
+            toBeFalsy: PASSES_FOR_ALMOST_ANY_VALUE,
+            "not.toBeNull": PASSES_FOR_ALMOST_ANY_VALUE,
+            "not.toBeUndefined": PASSES_FOR_ALMOST_ANY_VALUE,
+          },
+        ],
+        "vitest/prefer-called-with": "error",
+        "vitest/require-to-throw-message": "error",
+        "vitest/valid-expect": "error",
+        "vitest/valid-expect-in-promise": "error",
+        "vitest/valid-title": ["error", { ignoreTypeOfDescribeName: true }],
+      },
+    },
+  ],
 };
 
 export const effect: OxlintConfig = {

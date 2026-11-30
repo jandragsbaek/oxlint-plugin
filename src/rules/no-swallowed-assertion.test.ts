@@ -1,0 +1,70 @@
+import { assert, describe } from "@effect/vitest";
+
+import { createOxlintRuleHarness } from "../../test/utils.ts";
+
+const rule = createOxlintRuleHarness("jandragsbaek/no-swallowed-assertion", {
+  filename: "fixture.test.ts",
+});
+
+describe("jandragsbaek/no-swallowed-assertion", () => {
+  rule.valid(
+    "allows a catch that rethrows or asserts, and try blocks with no catch",
+    `
+      import { expect, it } from "vitest";
+      it("parses", async () => {
+        try {
+          expect(parse("x")).toBe(1);
+        } catch (error) {
+          log(error);
+          throw error;
+        }
+        try {
+          await load();
+          expect.fail("load must reject");
+        } catch (error) {
+          expect(error).toBeInstanceOf(LoadError);
+        }
+        try {
+          expect(parse("y")).toBe(2);
+        } finally {
+          cleanup();
+        }
+        try {
+          await load();
+        } catch {
+          retry();
+        }
+      });
+    `,
+  );
+
+  rule.invalid(
+    "reports an assertion that the catch swallows",
+    `
+      import { expect, it } from "vitest";
+      it("parses", async () => {
+        try {
+          const result = await parse("x");
+          expect(result).toEqual({ ok: true });
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    `,
+    (output) => {
+      assert.match(output, /cannot fail the test/);
+    },
+  );
+
+  rule.invalid(
+    "reports the assert form",
+    `
+      import { assert, it } from "@effect/vitest";
+      it("parses", () => {
+        try {
+          assert.strictEqual(parse("x"), 1);
+        } catch {}
+      });
+    `,
+  );
+});

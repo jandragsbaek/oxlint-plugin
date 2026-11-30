@@ -50,7 +50,7 @@ them all.
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `recommended`                 | Any TypeScript project. Built-in rule choices, plus `max-file-lines`, `max-file-lines-hard`, `namespace-node-imports`, `no-explanatory-comments`, `no-unscoped-has`, `require-suppression-reason`. |
 | `tigerStyle`                  | Projects that want [TigerStyle](#tigerstyle): strict limits, type-aware rules, warnings fail. Put it after `recommended`.                                                                          |
-| `tests`                       | Projects with Vitest tests. The rules read the filename and check only test files.                                                                                                                 |
+| `tests`                       | Projects with Vitest tests. Rules that keep tests deterministic and reject [bogus tests](#bogus-tests). The rules read the filename and check only test files.                                     |
 | `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files.                                                                                                             |
 | `react`                       | React projects. Strict hook and render rules, and `no-unreasoned-state-sync`.                                                                                                                      |
 | `reactCompiler({ files })`    | Files the React Compiler compiles. The compiler owns memoization. Use with `react`.                                                                                                                |
@@ -80,6 +80,37 @@ extends: [
   }),
 ],
 ```
+
+### Bogus tests
+
+A test that cannot fail gives coverage but finds no bugs. AI agents write these often, and
+people write them too. `tests` rejects the forms that a single file shows:
+
+- A test with no assertion (`vitest/expect-expect`; `assert` and `assert.*` count).
+- A value compared with itself, or a literal with a literal: `expect(f(1)).toBe(f(1))`,
+  `expect(true).toBe(true)`, `toHaveLength(list.length)` (`no-tautological-assertion`).
+- A matcher that passes for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a
+  length `>= 0`, `typeof x` checked for truthiness, a check that a function is a function
+  (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
+  `not.toBeUndefined` (`vitest/no-restricted-matchers`).
+- A test that calls no code and checks only constants or data it made (`no-constant-test`).
+  An invariant between constants goes next to them as an `assert` or a `satisfies` type.
+- An assertion on what the test told a mock to return (`no-mock-echo`), and a test file that
+  mocks the module it tests (`no-mocked-subject`).
+- A number with floating-point rounding noise, such as `0.30000000000000004`: the test copied
+  the output (`no-float-noise-oracle`).
+- An assertion that a `catch` swallows (`no-swallowed-assertion`) or that runs only in a `catch`
+  or an `if` (`vitest/no-conditional-expect`).
+- `toThrow()` with no message (`vitest/require-to-throw-message`), `toHaveBeenCalled()` with no
+  arguments (`vitest/prefer-called-with`), and an async assertion that is not awaited
+  (`vitest/valid-expect`, `vitest/valid-expect-in-promise`).
+
+`tests` turns on Oxlint's `vitest` plugin, so the categories that a project turns on also
+apply to its rules. `no-test-timeout-or-unreasoned-skip` owns skipped, focused and `todo`
+tests, so `vitest/no-disabled-tests`, `vitest/no-focused-tests` and `vitest/warn-todo` are off.
+
+No lint sees a test that an agent weakened to pass, or a test that runs the code but checks
+too little. Review the test diff, and use mutation testing to show that a test can fail.
 
 ### TigerStyle
 
@@ -201,21 +232,28 @@ All rules have the `jandragsbaek/` prefix.
 | `max-file-lines`                     | Files longer than 500 lines (option `max`). A file that must stay long says why: `/* oxlint-disable jandragsbaek/max-file-lines -- <why> */`. |
 | `max-file-lines-hard`                | Files longer than 750 lines (option `max`). No disable directive silences it: split the file.                                                 |
 | `namespace-node-imports`             | Node built-ins imported other than as a namespace with the canonical name (`import * as NodeFS from "node:fs"`).                              |
+| `no-constant-test`                   | Tests that call no code and check only constants or data the test made.                                                                       |
 | `no-dom-test-environment`            | Per-file Vitest environment pragmas and DOM emulator imports (jsdom, happy-dom).                                                              |
 | `no-em-dash-copy`                    | Em dashes in strings and JSX text.                                                                                                            |
 | `no-explanatory-comments`            | Every comment except a license header at the top of the file and tool directives. See [Comments](#comments).                                  |
+| `no-float-noise-oracle`              | Numbers with floating-point rounding noise in tests, such as `0.30000000000000004`.                                                           |
 | `no-hookless-use-function`           | `use*` functions that call no hook; the React Compiler skips them.                                                                            |
 | `no-inline-schema-compile`           | Effect Schema decoders and encoders compiled inside function bodies.                                                                          |
 | `no-manual-effect-runtime-in-tests`  | Effect runtimes made or run by hand in tests; use `@effect/vitest`.                                                                           |
 | `no-manual-memo`                     | `useMemo`, `useCallback` and memo directives where the React Compiler memoizes.                                                               |
+| `no-mock-echo`                       | Assertions on the value a test told a mock to return.                                                                                         |
+| `no-mocked-subject`                  | A test file that mocks the module it tests.                                                                                                   |
 | `no-polling-loop-in-tests`           | Test loops that spin on ticks until a condition holds.                                                                                        |
 | `no-raw-color`                       | Color literals (hex, `rgb()`, `oklch()` and the like) in code; colors come from theme tokens.                                                 |
 | `no-real-time-wait-in-tests`         | Real-clock waits in tests.                                                                                                                    |
+| `no-swallowed-assertion`             | Assertions in a `try` whose `catch` neither rethrows nor asserts.                                                                             |
+| `no-tautological-assertion`          | Assertions that compare a value with itself, or a literal with a literal.                                                                     |
 | `no-test-in-loop`                    | Tests declared in a `for` loop; use `.each`.                                                                                                  |
 | `no-test-timeout-or-unreasoned-skip` | Per-test timeouts and retries, and skipped or focused tests with no tracking issue.                                                           |
 | `no-unreasoned-state-sync`           | Every React effect hook, until a suppression above it says what it keeps in step.                                                             |
 | `no-unscoped-has`                    | Tailwind `has-[...]` variants not anchored to a class, attribute, id or tag.                                                                  |
 | `no-untranslated-ui-text`            | JSX text and user-facing attributes that are not read from a catalog.                                                                         |
+| `no-vacuous-matcher`                 | Matchers that pass for any value, such as `toMatchObject({})` or a RegExp in `toMatchObject`.                                                 |
 | `no-wall-clock-in-tests`             | `Date.now()`, `new Date()`, `performance.now()` and `process.hrtime` in tests.                                                                |
 | `prefer-catch-tags`                  | `Effect.catchTag`; use `Effect.catchTags`.                                                                                                    |
 | `prefer-effect-fn`                   | Functions that return `Effect.gen`; use `Effect.fn`.                                                                                          |
