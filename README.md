@@ -2,7 +2,8 @@
 
 Oxlint rules and presets, learned in real projects and shared between them. The rules keep
 tests deterministic, Effect code idiomatic, React code honest about its effects, files short,
-and code free of comments that explain it.
+and code free of comments that explain it. `tigerStyle` brings TigerBeetle's strict style to
+TypeScript.
 
 The rules started in [Glose](https://github.com/jandragsbaek/glose) and are adapted from
 [T3 Code](https://github.com/pingdotgg/t3code) under its MIT license.
@@ -48,7 +49,7 @@ them all.
 | Preset                        | For                                                                                                                                                                                                |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `recommended`                 | Any TypeScript project. Built-in rule choices, plus `max-file-lines`, `max-file-lines-hard`, `namespace-node-imports`, `no-explanatory-comments`, `no-unscoped-has`, `require-suppression-reason`. |
-| `tigerStyle`                  | Projects that want [TigerStyle](#tigerstyle): strict limits, type-aware rules, warnings fail. Use with `recommended`.                                                                              |
+| `tigerStyle`                  | Projects that want [TigerStyle](#tigerstyle): strict limits, type-aware rules, warnings fail. Put it after `recommended`.                                                                          |
 | `tests`                       | Projects with Vitest tests. The rules read the filename and check only test files.                                                                                                                 |
 | `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files.                                                                                                             |
 | `react`                       | React projects. Strict hook and render rules, and `no-unreasoned-state-sync`.                                                                                                                      |
@@ -84,19 +85,65 @@ extends: [
 
 `tigerStyle` applies TigerBeetle's
 [TIGER_STYLE.md](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md) to
-TypeScript, as far as built-in Oxlint rules reach:
+TypeScript, as far as built-in Oxlint rules reach. Put it after `recommended`: in the other
+order, `recommended` turns `no-await-in-loop` and `no-this-alias` off again.
 
-- The `correctness`, `suspicious` and `perf` categories are errors, and any warning fails the run
-  (`denyWarnings`).
-- Limits: 70 lines per function, counting blank lines and comments; block depth 3; 3
-  parameters; 3 nested callbacks. Test files skip the function length and callback limits.
-- Simple control flow: braces on each `if` that spans lines, no nested ternaries, no negated
-  conditions with an `else`. `no-lonely-if` and `no-else-return` stay off, so `else { if }` trees
-  are allowed. `no-use-before-define` is off, so the main function can come before its helpers.
-- Every error is handled: no floating or misused promises, throw only errors, exhaustive
-  `switch`, no non-null assertions, strict boolean conditions (no strings, numbers or nullable objects as conditions).
-- Explicit options and intent: `radix`, sort comparators, join separators, no bitwise or implicit
-  coercion, no `await` in loops.
+Each item names the TigerStyle rule, then what the preset checks for it:
+
+- **Compiler warnings at the strictest setting:** the `correctness`, `suspicious` and `perf`
+  categories are errors, any warning fails the run (`denyWarnings`), and an unused disable
+  directive is an error.
+- **A limit on everything:** 70 lines per function, counting blank lines and comments. The 70 is
+  TigerStyle's number. Block depth 3, 3 parameters and 3 nested callbacks are this preset's
+  numbers. Test files skip the function length and callback limits. A loop condition cannot be
+  a constant: `checkLoops: "all"` adds `while (true)` to what `no-constant-condition` rejects. A
+  `while (true)` that must not end, such as an event loop, needs a disable directive, and
+  `recommended` makes the directive give its reason.
+- **Simple, explicit control flow:** braces on an `if` unless its body is one line that starts
+  on the line where the condition ends (`curly`), and no nested ternaries.
+- **Negations are not easy:** no `!`, `!=` or `!==` condition in a ternary or in an `if` with a
+  plain `else` (an `else if` is allowed), and no `!a === b`.
+- **All errors are handled:** no floating promise expressions: await, return or handle the
+  promise, or mark it with `void`. A promise is not a condition, and an async function is not a
+  callback that must return `void`. `Promise.reject` takes an error. `throw` takes an error, or
+  a value of type `unknown` or `any`. No empty block statements such as `catch {}` (`no-empty`).
+  A `switch` over a union of literals has a `case` for each member. See
+  [Exhaustive `switch`](#exhaustive-switch).
+- **The positive and the negative space:** a condition is a boolean. Strings, numbers, nullable
+  values and `any` are not conditions, so the code says which case it checks. No non-null
+  assertions.
+- **Options at the call site, not defaults:** the `parseInt` radix, the `sort` comparator
+  (string arrays excepted; Oxlint 1.91 does not check `a?.sort()`), the `join` separator, the
+  `toFixed` digits, and `Buffer.alloc` or `Buffer.from` over the deprecated `new Buffer()`. No
+  implicit coercion (`+x`, `!!x`).
+- **Batching:** no `await` directly in a loop body.
+- **The smallest scope, no aliases:** `const` when a variable is never reassigned, no `var`, and
+  no aliases of `this`.
+
+`no-bitwise` is the preset's own: TypeScript's bitwise operators make 32-bit integers of numbers,
+and `&` is often a typo for `&&`.
+
+TigerStyle keeps some forms that Oxlint rules reject. The preset turns those rules off, so the
+forms stay allowed when a project turns on the `pedantic` or `restriction` categories:
+
+- `else { if }` trees in place of `else if` chains (`eslint/no-lonely-if`).
+- Nested `if`s in place of compound conditions (`unicorn/no-lonely-if`).
+- An `else` after a `return`, so an `if` can handle both spaces (`no-else-return`).
+- The main function before its helpers (`no-use-before-define`).
+
+No Oxlint rule checks these TigerStyle rules, so code review checks them:
+
+- Assertions: an average of at least two per function. Pair them: check one property on two
+  code paths. Check the positive and the negative space.
+- No recursion, and a fixed upper bound on each loop and queue. `for (;;)` passes.
+- Lines of at most 100 columns. Vite+'s formatter wraps code at 100 columns by default, but a long
+  string or URL stays on its line.
+- Names: units and qualifiers last (`latencyMsMax`), no abbreviated variable names (except
+  integers given to a sort or a matrix calculation), callbacks last in the parameter list.
+
+One rule is different on purpose. TigerStyle puts the reason for the code in comments, but
+`recommended` rejects explanatory comments (see [Comments](#comments)). Names, types, commit
+messages and suppression reasons carry the reason.
 
 The type-aware rules need `oxlint-tsgolint`. [Vite+](https://viteplus.dev) ships it; with plain
 Oxlint, add it to the project. The preset turns on `typeAware` for you.
@@ -117,8 +164,11 @@ Turn on these compiler options too; a lint preset cannot set them:
 
 #### Exhaustive `switch`
 
-A `switch` over a union that returns a value ends in a `default` that calls a function taking
-`never`, such as Effect's `absurd`:
+Take the `label` function below without its `default`: each `case` returns, and the `switch`
+handles each member of `Kind`. `consistent-return` still reports "Function 'label' expected a
+return value", because the rule does not check whether a `switch` is exhaustive. End the `switch`
+with a `default` that gives the value to a function that takes `never`, such as Effect's
+`absurd`:
 
 ```ts
 const label = (kind: Kind): string => {
@@ -133,10 +183,14 @@ const label = (kind: Kind): string => {
 };
 ```
 
-`consistent-return` (in `suspicious`) does not see that a `switch` covering every case returns
-on every path, so it needs the `default`. A `return absurd(kind)` after the `switch` does not
-work: with `allowUnreachableCode: false` it is unreachable code. A new member of `Kind` fails
-twice, in `switch-exhaustiveness-check` and as a type error at `absurd(kind)`.
+Two other forms fail:
+
+- No `default`: `consistent-return` (in `suspicious`) reports the function.
+- `return absurd(kind)` after the `switch`: the compiler knows that the `switch` is exhaustive, so
+  with `allowUnreachableCode: false` the line is unreachable code (TS7027).
+
+A new member of `Kind` fails twice: in `switch-exhaustiveness-check`, which does not count the
+`default` as a case, and as a type error at `absurd(kind)`.
 
 ### Rules
 
