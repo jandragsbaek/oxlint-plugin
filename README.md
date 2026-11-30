@@ -170,7 +170,8 @@ forms stay allowed when a project turns on the `pedantic` or `restriction` categ
 No Oxlint rule checks these TigerStyle rules, so code review checks them:
 
 - Assertions: an average of at least two per function. Pair them: check one property on two
-  code paths. Check the positive and the negative space.
+  code paths. Check the positive and the negative space. See [Assertions in a web or RPC
+  service](#assertions-in-a-web-or-rpc-service).
 - No recursion, and a fixed upper bound on each loop and queue. `for (;;)` passes.
 - Lines of at most 100 columns. Vite+'s formatter wraps code at 100 columns by default, but a long
   string or URL stays on its line.
@@ -197,6 +198,27 @@ Turn on these compiler options too; a lint preset cannot set them:
 "allowUnreachableCode": false,
 "allowUnusedLabels": false
 ```
+
+#### Assertions in a web or RPC service
+
+TigerStyle's asserts fit a process that owns its state: a failed assert stops the process before
+it writes bad state, and a restart is cheap. A web or RPC handler is different. The database
+holds the state, a crash also ends the other requests in flight, and most bad data comes in at the
+boundary. So in such a service:
+
+- Use one `assert(condition: boolean, message: string): asserts condition` helper. Its
+  `boolean` parameter makes the condition explicit, as `strict-boolean-expressions` does for an
+  `if`, and its `asserts` return type narrows the type. Use it in place of `!` and `as`.
+- Put the two asserts per function where bugs cost the most: domain logic such as money, state
+  machines, sync and permissions. Handlers and glue code that a schema and the types already
+  check do not need them.
+- Check input at the boundary with a schema, not with asserts. Keep invariants on stored data in
+  database constraints.
+- A failed assert fails the request and alerts. The request error handler catches the assertion
+  error, reports it and answers with a server error, so the process keeps serving other requests.
+  An assert at startup, on config or constants, stops the process.
+- An invariant between constants goes next to the constants, not in a test
+  (`no-constant-test`).
 
 #### Exhaustive `switch`
 
@@ -300,5 +322,6 @@ A rule learned in a project goes here, so every project gets it.
 
 ## Release
 
-Bump `version` in `package.json`, then push a `v<version>` tag. The Release workflow publishes
-to npm with provenance, through npm trusted publishing (no token).
+Add a `## <version>` section to `CHANGELOG.md`, bump `version` in `package.json`, then push a
+`v<version>` tag. The Release workflow publishes to npm with provenance, through npm trusted
+publishing (no token), and then makes a GitHub release with that CHANGELOG section as its notes.

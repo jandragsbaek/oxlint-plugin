@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.2
+
+### Documentation
+
+- README, TigerStyle: how to use assertions in a web or RPC service, where the database holds the
+  state and a failed assert fails the request, not the process.
+
+### Release
+
+- Each release tag also makes a GitHub release, with the CHANGELOG section of that version as its
+  notes.
+
 ## 0.6.1
 
 ### Documentation
