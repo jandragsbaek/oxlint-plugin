@@ -4,8 +4,8 @@ import * as Option from "effect/Option";
 import { getPropertyName, unwrapExpression } from "../utils.ts";
 
 const EFFECT_HOOKS = new Set(["useEffect", "useLayoutEffect", "useInsertionEffect"]);
-const EFFECT_HOOK_TEXT = /use(?:Layout|Insertion)?Effect/;
-const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|[\\/](?:tests?|__tests__)[\\/]/;
+const EFFECT_HOOK_TEXT = /use(?:Layout|Insertion)?Effect/u;
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$|[\\/](?:tests?|__tests__)[\\/]/u;
 
 const isEffectHookCall = (node: ESTree.CallExpression): boolean => {
   const callee = unwrapExpression(node.callee);

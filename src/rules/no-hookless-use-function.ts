@@ -2,8 +2,8 @@ import { defineRule, type ESTree } from "@oxlint/plugins";
 
 import { isAstNode } from "../utils.ts";
 
-const HOOK_NAME = /^use[A-Z]/;
-const HOOK_CALLEE_OR_REACT_19_USE = /^use([A-Z]|$)/;
+const HOOK_NAME = /^use[A-Z]/u;
+const HOOK_CALLEE_OR_REACT_19_USE = /^use([A-Z]|$)/u;
 
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
 

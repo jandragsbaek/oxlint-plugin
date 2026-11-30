@@ -35,7 +35,7 @@ describe("jandragsbaek/namespace-node-imports", () => {
       import { readFile } from "node:fs/promises";
     `,
     (output) => {
-      assert.match(output, /namespace named NodeFSP/);
+      assert.match(output, /namespace named NodeFSP/u);
     },
   );
 
@@ -45,7 +45,7 @@ describe("jandragsbaek/namespace-node-imports", () => {
       import path from "node:path";
     `,
     (output) => {
-      assert.match(output, /namespace named NodePath/);
+      assert.match(output, /namespace named NodePath/u);
     },
   );
 
@@ -56,8 +56,8 @@ describe("jandragsbaek/namespace-node-imports", () => {
       import * as NodeOs from "node:os";
     `,
     (output) => {
-      assert.match(output, /namespace named NodeCrypto/);
-      assert.match(output, /namespace named NodeOS/);
+      assert.match(output, /namespace named NodeCrypto/u);
+      assert.match(output, /namespace named NodeOS/u);
     },
   );
 });

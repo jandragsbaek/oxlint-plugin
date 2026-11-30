@@ -42,7 +42,7 @@ describe("jandragsbaek/no-mocked-subject", () => {
       vi.mock(import("./cart"));
     `,
     (output) => {
-      assert.equal(output.match(/no-mocked-subject/g)?.length, 3);
+      assert.equal(output.match(/no-mocked-subject/gu)?.length, 3);
     },
   );
 
@@ -55,7 +55,7 @@ describe("jandragsbaek/no-mocked-subject", () => {
       vi.mock("./index.ts");
     `,
     (output) => {
-      assert.equal(output.match(/no-mocked-subject/g)?.length, 3);
+      assert.equal(output.match(/no-mocked-subject/gu)?.length, 3);
     },
   );
 });

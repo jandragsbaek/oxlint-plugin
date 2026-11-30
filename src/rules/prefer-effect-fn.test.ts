@@ -106,8 +106,8 @@ describe("jandragsbaek/prefer-effect-fn", () => {
     });
   `,
     (output) => {
-      assert.match(output, /Effect\.fn/);
-      assert.match(output, /documented hot paths/);
+      assert.match(output, /Effect\.fn/u);
+      assert.match(output, /documented hot paths/u);
     },
   );
 

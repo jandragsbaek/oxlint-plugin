@@ -42,8 +42,8 @@ describe("jandragsbaek/no-wall-clock-in-tests", () => {
       if (elapsed > 10_000) throw new Error("slow");
     `,
     (output) => {
-      assert.match(output, /Wall-clock reading in a test/);
-      assert.equal(output.match(/no-wall-clock-in-tests/g)?.length, 2);
+      assert.match(output, /Wall-clock reading in a test/u);
+      assert.equal(output.match(/no-wall-clock-in-tests/gu)?.length, 2);
     },
   );
 
@@ -68,7 +68,7 @@ describe("jandragsbaek/no-wall-clock-in-tests", () => {
       export const b = process.hrtime.bigint();
     `,
     (output) => {
-      assert.equal(output.match(/no-wall-clock-in-tests/g)?.length, 2);
+      assert.equal(output.match(/no-wall-clock-in-tests/gu)?.length, 2);
     },
   );
 

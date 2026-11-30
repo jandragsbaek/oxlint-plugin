@@ -5,7 +5,7 @@ import { createOxlintRuleHarness } from "../../test/utils.ts";
 const RULE = "jandragsbaek/no-explanatory-comments";
 const rule = createOxlintRuleHarness(RULE, { filename: "fixture.tsx" });
 const SOURCE_MAP_SPLIT_TO_HIDE_IT_FROM_VITEST = ["sourceMapping", "URL"].join("");
-const DIAGNOSTIC = /jandragsbaek\(no-explanatory-comments\)/g;
+const DIAGNOSTIC = /jandragsbaek\(no-explanatory-comments\)/gu;
 const assertReportCount = (count: number) => (output: string) =>
   assert.strictEqual(output.match(DIAGNOSTIC)?.length, count);
 
@@ -112,7 +112,7 @@ export const value = 1;
       const MAX_RETRIES = 3;
       export { MAX_RETRIES };
     `,
-    (output) => assert.match(output, /Delete this comment/),
+    (output) => assert.match(output, /Delete this comment/u),
   );
 
   rule.invalid(

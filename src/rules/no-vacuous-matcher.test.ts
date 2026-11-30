@@ -41,9 +41,9 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
       });
     `,
     (output) => {
-      assert.match(output, /matches any object/);
-      assert.match(output, /expect\.stringMatching/);
-      assert.equal(output.match(/no-vacuous-matcher/g)?.length, 3);
+      assert.match(output, /matches any object/u);
+      assert.match(output, /expect\.stringMatching/u);
+      assert.equal(output.match(/no-vacuous-matcher/gu)?.length, 3);
     },
   );
 
@@ -61,9 +61,9 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
       });
     `,
     (output) => {
-      assert.match(output, /never negative/);
-      assert.match(output, /non-empty string/);
-      assert.equal(output.match(/no-vacuous-matcher/g)?.length, 6);
+      assert.match(output, /never negative/u);
+      assert.match(output, /non-empty string/u);
+      assert.equal(output.match(/no-vacuous-matcher/gu)?.length, 6);
     },
   );
 
@@ -76,7 +76,7 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
       });
     `,
     (output) => {
-      assert.match(output, /not null/);
+      assert.match(output, /not null/u);
     },
   );
 });

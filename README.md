@@ -51,7 +51,7 @@ them all.
 | `recommended`                 | Any TypeScript project. Built-in rule choices, plus `max-file-lines`, `max-file-lines-hard`, `namespace-node-imports`, `no-explanatory-comments`, `no-unscoped-has`, `require-suppression-reason`. |
 | `tigerStyle`                  | Projects that want [TigerStyle](#tigerstyle): strict limits, type-aware rules, warnings fail. Put it after `recommended`.                                                                          |
 | `tests`                       | Projects with Vitest tests. Rules that keep tests deterministic and reject [bogus tests](#bogus-tests). The rules read the filename and check only test files.                                     |
-| `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files.                                                                                                             |
+| `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files, and three `pedantic` rules that misread Effect code are off.                                                |
 | `react`                       | React projects. Strict hook and render rules, and `no-unreasoned-state-sync`.                                                                                                                      |
 | `reactCompiler({ files })`    | Files the React Compiler compiles. The compiler owns memoization. Use with `react`.                                                                                                                |
 | `productCopy({ files })`      | Code that holds text users or agents read: no em dashes.                                                                                                                                           |
@@ -126,15 +126,15 @@ order, `recommended` turns `no-await-in-loop` and `no-this-alias` off again.
 
 Each item names the TigerStyle rule, then what the preset checks for it:
 
-- **Compiler warnings at the strictest setting:** the `correctness`, `suspicious` and `perf`
-  categories are errors, any warning fails the run (`denyWarnings`), and an unused disable
-  directive is an error.
+- **Compiler warnings at the strictest setting:** the `correctness`, `suspicious`, `perf` and
+  `pedantic` categories are errors, any warning fails the run (`denyWarnings`), and an unused
+  disable directive is an error. See [Pedantic rules](#pedantic-rules).
 - **A limit on everything:** 70 lines per function, counting blank lines and comments. The 70 is
-  TigerStyle's number. Block depth 3, 3 parameters and 3 nested callbacks are this preset's
-  numbers. Test files skip the function length and callback limits. A loop condition cannot be
-  a constant: `checkLoops: "all"` adds `while (true)` to what `no-constant-condition` rejects. A
-  `while (true)` that must not end, such as an event loop, needs a disable directive, and
-  `recommended` makes the directive give its reason.
+  TigerStyle's number. Block depth 3, 3 parameters, 3 nested callbacks and a complexity of 20 are
+  this preset's numbers. Test files skip the function length and callback limits. A loop
+  condition cannot be a constant: `checkLoops: "all"` adds `while (true)` to what
+  `no-constant-condition` rejects. A `while (true)` that must not end, such as an event loop,
+  needs a disable directive, and `recommended` makes the directive give its reason.
 - **Simple, explicit control flow:** braces on an `if` unless its body is one line that starts
   on the line where the condition ends (`curly`), and no nested ternaries.
 - **Negations are not easy:** no `!`, `!=` or `!==` condition in a ternary or in an `if` with a
@@ -160,7 +160,7 @@ Each item names the TigerStyle rule, then what the preset checks for it:
 and `&` is often a typo for `&&`.
 
 TigerStyle keeps some forms that Oxlint rules reject. The preset turns those rules off, so the
-forms stay allowed when a project turns on the `pedantic` or `restriction` categories:
+forms stay allowed, also when a project turns on the `restriction` category:
 
 - `else { if }` trees in place of `else if` chains (`eslint/no-lonely-if`).
 - Nested `if`s in place of compound conditions (`unicorn/no-lonely-if`).
@@ -198,6 +198,57 @@ Turn on these compiler options too; a lint preset cannot set them:
 "allowUnreachableCode": false,
 "allowUnusedLabels": false
 ```
+
+#### Pedantic rules
+
+Oxlint's `pedantic` category holds strict rules that find real bugs but can also report correct
+code. `tigerStyle` turns on the whole category, so new `pedantic` rules from an Oxlint update
+come in with it. The category applies to every Oxlint plugin that a config turns on: with
+`tests`, it rejects conditionals in tests (`vitest/no-conditional-in-test`); with `react`, it
+rejects `target="_blank"` on an external or dynamic link without `rel="noreferrer"`, and
+unescaped entities in JSX text.
+
+The preset changes the options of two `pedantic` rules:
+
+- `eqeqeq` allows `== null`, because it checks for `null` and `undefined` together.
+- `typescript/no-confusing-void-expression` allows an arrow function that returns a `void` call,
+  such as `() => console.log(item)`.
+
+It also turns on these single rules from other categories:
+
+- `complexity` at 20, `no-param-reassign`, `no-empty-function` and `no-duplicate-imports`.
+- `typescript/no-explicit-any`, `no-dynamic-delete`, `no-empty-object-type`,
+  `no-import-type-side-effects`, and `no-unnecessary-condition` (from `nursery`).
+
+These `pedantic` rules are off, because they repeat a rule of this plugin or fight a TigerStyle
+form:
+
+- `max-lines` and `max-classes-per-file`: `max-file-lines` limits the file.
+- `no-redeclare`: TypeScript code gives a value and its type the same name, such as a Schema.
+- `eslint/require-await`: `typescript/require-await` uses the types and stays on.
+- `typescript/prefer-readonly-parameter-types`: it rejects almost every parameter of a library
+  type.
+- `unicorn/no-useless-switch-case`: it rejects the `case` lines that
+  `switch-exhaustiveness-check` needs.
+- `unicorn/no-useless-undefined`: it fights `consistent-return`.
+- `unicorn/prefer-query-selector`: `getElementById` needs no `CSS.escape` for an id from
+  `useId()`.
+
+`effect` turns off three more, because they misread Effect code: `react/rules-of-hooks` reads
+`Service.use` as a React Hook, `unicorn/no-array-callback-reference` rejects point-free calls such
+as `Effect.flatMap(decode)`, and `unicorn/prefer-top-level-await` reads `Effect.catch` as a
+Promise `catch`.
+
+`require-unicode-regexp` asks for the `u` or the `v` flag on each regex, and Oxlint does not add
+it for you. Check each regex before you add one, because both flags change what some regexes
+match:
+
+- With `i`, `[a-z]` and `\w` also match `ſ` (U+017F) and the Kelvin sign `K` (U+212A). A regex
+  that accepts input, such as a URL scheme check, then accepts `httpſ://`. Write `[A-Za-z]` and
+  drop the `i`.
+- `.` and `[^…]` match one code point, not one UTF-16 code unit. Many emoji are two code units,
+  so code that keeps the length of a text, such as a replace with spaces, then makes the text
+  shorter.
 
 #### Assertions in a web or RPC service
 

@@ -38,8 +38,8 @@ describe("jandragsbaek/no-float-noise-oracle", () => {
       });
     `,
     (output) => {
-      assert.match(output, /rounding noise/);
-      assert.equal(output.match(/no-float-noise-oracle/g)?.length, 5);
+      assert.match(output, /rounding noise/u);
+      assert.equal(output.match(/no-float-noise-oracle/gu)?.length, 5);
     },
   );
 });

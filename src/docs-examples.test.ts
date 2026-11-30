@@ -71,7 +71,7 @@ const examples = docs.flatMap(examplesIn);
 
 describe("docs examples", () => {
   it("show a bad and a good example of every rule", () => {
-    for (const rule of Object.keys(plugin.rules ?? {})) {
+    for (const rule of Object.keys(plugin.rules)) {
       const verdicts = new Set(
         examples.filter((example) => example.rule === rule).map((example) => example.verdict),
       );

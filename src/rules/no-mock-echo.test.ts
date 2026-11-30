@@ -57,8 +57,8 @@ describe("jandragsbaek/no-mock-echo", () => {
       });
     `,
     (output) => {
-      assert.match(output, /tests the mock/);
-      assert.equal(output.match(/no-mock-echo/g)?.length, 3);
+      assert.match(output, /tests the mock/u);
+      assert.equal(output.match(/no-mock-echo/gu)?.length, 3);
     },
   );
 
@@ -76,7 +76,7 @@ describe("jandragsbaek/no-mock-echo", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/no-mock-echo/g)?.length, 3);
+      assert.equal(output.match(/no-mock-echo/gu)?.length, 3);
     },
   );
 });

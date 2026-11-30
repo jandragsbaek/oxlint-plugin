@@ -22,7 +22,7 @@ describe(RULE, () => {
   rule.valid("allows 500 lines by default", fileOf(500));
 
   rule.invalid("reports 501 lines by default", fileOf(501), (output) => {
-    assert.match(output, /This file has 501 lines; the cap is 500/);
+    assert.match(output, /This file has 501 lines; the cap is 500/u);
   });
 
   rule.invalid("counts blank lines", blankFileOf(501));
@@ -42,6 +42,6 @@ describe(RULE, () => {
   capOfThree.valid("takes the cap as an option", fileOf(3));
 
   capOfThree.invalid("reports one line past the option", fileOf(4), (output) => {
-    assert.match(output, /This file has 4 lines; the cap is 3/);
+    assert.match(output, /This file has 4 lines; the cap is 3/u);
   });
 });

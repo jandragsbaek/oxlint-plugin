@@ -10,13 +10,13 @@ const fileOf = (count: number) => lines(count).join("\n") + "\n";
 const rule = createOxlintRuleHarness(RULE);
 const capOfThree = createOxlintRuleHarness(RULE, { ruleOptions: [{ max: 3 }] });
 const assertHardCap = (output: string) =>
-  assert.match(output, /This file has \d+ lines; the hard cap is 3, and no directive silences it/);
+  assert.match(output, /This file has \d+ lines; the hard cap is 3, and no directive silences it/u);
 
 describe(RULE, () => {
   rule.valid("allows 750 lines by default", fileOf(750));
 
   rule.invalid("reports 751 lines by default", fileOf(751), (output) => {
-    assert.match(output, /This file has 751 lines; the hard cap is 750/);
+    assert.match(output, /This file has 751 lines; the hard cap is 750/u);
   });
 
   capOfThree.valid("takes the cap as an option", fileOf(3));

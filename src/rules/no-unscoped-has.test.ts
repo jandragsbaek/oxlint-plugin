@@ -69,7 +69,7 @@ describe("jandragsbaek/no-unscoped-has", () => {
     "reports a sibling :has() with nothing anchoring it",
     `const className = "[&+:has([data-chat-composer-form])_[data-chat-composer-form]]:before:rounded-none";`,
     (output) => {
-      assert.match(output, /Anchor the :has\(\)/);
+      assert.match(output, /Anchor the :has\(\)/u);
     },
   );
 
