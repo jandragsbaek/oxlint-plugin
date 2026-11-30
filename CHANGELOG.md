@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.7.0
+
+### Breaking
+
+- `tigerStyle` turns on Oxlint's `pedantic` category as errors. See
+  [Pedantic rules](README.md#pedantic-rules). Glose proved the rule set first: 906 new errors,
+  all fixed, with 3 suppressions.
+- `tigerStyle` allows `== null` in `eqeqeq`, and an arrow function that returns a `void` call in
+  `no-confusing-void-expression`. It also turns on `complexity` (max 20), `no-param-reassign`,
+  `no-empty-function`, `no-duplicate-imports`, `typescript/no-explicit-any`, `no-dynamic-delete`,
+  `no-empty-object-type`, `no-import-type-side-effects` and `no-unnecessary-condition`.
+- `tigerStyle` keeps off the `pedantic` rules that repeat a rule of this plugin or fight a
+  TigerStyle form: `max-lines`, `max-classes-per-file`, `no-redeclare`, `eslint/require-await`,
+  `prefer-readonly-parameter-types`, `no-useless-switch-case`, `no-useless-undefined` and
+  `prefer-query-selector`.
+- `effect` turns off the `pedantic` rules that misread Effect code: `react/rules-of-hooks`,
+  `unicorn/no-array-callback-reference` and `unicorn/prefer-top-level-await`.
+
+### Upgrade
+
+- Run `vp lint --fix` for the safe fixes, then fix the rest by hand. Most of the rest is the `u`
+  flag that `require-unicode-regexp` asks for. Check each regex before you add it: see the README
+  for the two cases where the flag changes what a regex matches.
+- A project that turned on `pedantic` in its own config can remove an entry that has the same
+  setting as its presets now have. Keep an entry that is stricter, such as a lower `complexity`,
+  and keep `pedantic` itself if the project does not use `tigerStyle`.
+
 ## 0.6.2
 
 ### Documentation

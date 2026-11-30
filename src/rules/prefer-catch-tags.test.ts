@@ -47,7 +47,7 @@ describe("jandragsbaek/prefer-catch-tags", () => {
       );
     `,
     (output) => {
-      assert.match(output, /Effect\.catchTags\(\{ Tag: handler \}\)/);
+      assert.match(output, /Effect\.catchTags\(\{ Tag: handler \}\)/u);
     },
   );
 

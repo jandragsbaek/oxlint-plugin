@@ -64,7 +64,7 @@ describe("jandragsbaek/no-inline-schema-compile", () => {
       export const parseUser = (input: unknown) => Schema.decodeUnknownEffect(User)(input);
     `,
     (output) => {
-      assert.match(output, /Hoist Schema\.decodeUnknownEffect/);
+      assert.match(output, /Hoist Schema\.decodeUnknownEffect/u);
     },
   );
 
@@ -77,7 +77,7 @@ describe("jandragsbaek/no-inline-schema-compile", () => {
         Schema.decodeUnknownEffect(Schema.Struct({ name: Schema.String }))(input);
     `,
     (output) => {
-      assert.match(output, /inline schema literal and the compiled function/);
+      assert.match(output, /inline schema literal and the compiled function/u);
     },
   );
 });

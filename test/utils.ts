@@ -171,7 +171,7 @@ export const createOxlintRuleHarness = (
           runAndExpectFailure(source).pipe(
             Effect.tap((output) =>
               Effect.sync(() => {
-                assert.match(output, new RegExp(diagnosticRuleName));
+                assert.match(output, new RegExp(diagnosticRuleName, "u"));
                 assertion?.(output);
               }),
             ),

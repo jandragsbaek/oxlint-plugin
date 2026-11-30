@@ -56,7 +56,7 @@ describe("jandragsbaek/require-suppression-reason", () => {
       const ansi = /\\x1b\\[/;
     `,
     (output) => {
-      assert.match(output, /end the directive with `-- <reason>`/);
+      assert.match(output, /end the directive with `-- <reason>`/u);
     },
   );
 
@@ -72,7 +72,7 @@ describe("jandragsbaek/require-suppression-reason", () => {
       const count: number = "text";
     `,
     (output) => {
-      assert.match(output, /write the reason after the directive, on the same comment/);
+      assert.match(output, /write the reason after the directive, on the same comment/u);
     },
   );
 

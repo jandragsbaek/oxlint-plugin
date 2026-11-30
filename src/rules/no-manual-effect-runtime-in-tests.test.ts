@@ -43,7 +43,7 @@ describe("jandragsbaek/no-manual-effect-runtime-in-tests", () => {
         });
       `,
       (output) => {
-        assert.match(output, /Use @effect\/vitest with it\.effect/);
+        assert.match(output, /Use @effect\/vitest with it\.effect/u);
       },
     );
   }
@@ -98,7 +98,7 @@ describe("jandragsbaek/no-manual-effect-runtime-in-tests with maxOccurrences", (
       test("third", () => Effect.runSync(Effect.void));
     `,
     (output) => {
-      assert.equal(output.match(/no-manual-effect-runtime-in-tests/g)?.length, 1);
+      assert.equal(output.match(/no-manual-effect-runtime-in-tests/gu)?.length, 1);
     },
   );
 });

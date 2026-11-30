@@ -135,7 +135,7 @@ function findUnscopedHasVariants(text: string): string[] {
       if (ATTRIBUTE_VALUE_NOT_SELECTOR_PREFIX.test(prefix)) continue;
       const relative = group
         .toLowerCase()
-        .replace(QUOTED_PATTERN, '""')
+        .replaceAll(QUOTED_PATTERN, '""')
         .replaceAll(TAILWIND_SPACE, " ");
       const owner = GROUP_OR_PEER_ELEMENT_PREFIX.test(prefix) ? ".group" : ".self";
       const unscoped = hasCompounds(hasSelector(prefix, relative, owner)).some((compound) => {

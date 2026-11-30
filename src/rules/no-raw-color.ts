@@ -36,15 +36,15 @@ const NAMED_COLORS: ReadonlySet<string> = new Set(
 );
 
 const HEX = "#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})";
-const HEX_COLOR = new RegExp(`^\\s*${HEX}\\s*$`, "i");
-const HEX_IN_VALUE = new RegExp(`(?:^|[\\s,(:])${HEX}(?=$|[\\s,;)!])`, "i");
-const ENCODED_HEX = /%23(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/i;
-const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
+const HEX_COLOR = new RegExp(`^\\s*${HEX}\\s*$`, "iu");
+const HEX_IN_VALUE = new RegExp(`(?:^|[\\s,(:])${HEX}(?=$|[\\s,;)!])`, "iu");
+const ENCODED_HEX = /%23(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/iu;
+const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/iu;
 const CSS_VALUE =
-  /\b(?:solid|dashed|dotted|double|inset|gradient|-?[\d.]+(?:px|em|rem|%|deg))\b|^\s*[a-z-]+\s*:/i;
-const ONLY_LENGTHS_AND_HEX = new RegExp(`^\\s*(?:(?:-?[\\d.]+[a-z%]*|${HEX})\\s*)+$`, "i");
-const WORDS = /[a-z]+/gi;
-const COLOR_PLACE = /(?:color|colour|background|fill|stroke|border|outline|shadow|style)$/i;
+  /\b(?:solid|dashed|dotted|double|inset|gradient|-?[\d.]+(?:px|em|rem|%|deg))\b|^\s*[a-z-]+\s*:/iu;
+const ONLY_LENGTHS_AND_HEX = new RegExp(`^\\s*(?:(?:-?[\\d.]+[a-z%]*|${HEX})\\s*)+$`, "iu");
+const WORDS = /[A-Za-z]+/gu;
+const COLOR_PLACE = /(?:color|colour|background|fill|stroke|border|outline|shadow|style)$/iu;
 const SELECTOR_CALLS = new Set(["querySelector", "querySelectorAll", "closest", "matches"]);
 
 const hasNamedColor = (text: string) =>
@@ -70,7 +70,7 @@ const nameOf = (node: ESTree.Node | null | undefined): string | null => {
 
 const isColorPlace = (node: ESTree.Node): boolean => {
   const parent = node.parent;
-  if (parent === undefined || parent === null) return false;
+  if (parent === null) return false;
   if (parent.type === "JSXExpressionContainer") return isColorPlace(parent);
   if (parent.type === "Property" && parent.value === node) {
     return COLOR_PLACE.test(nameOf(parent.key) ?? "");

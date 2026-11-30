@@ -64,7 +64,7 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
       });
     `,
     (output) => {
-      assert.match(output, /cannot fail the test/);
+      assert.match(output, /cannot fail the test/u);
     },
   );
 
@@ -86,7 +86,7 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/no-swallowed-assertion/g)?.length, 2);
+      assert.equal(output.match(/no-swallowed-assertion/gu)?.length, 2);
     },
   );
 

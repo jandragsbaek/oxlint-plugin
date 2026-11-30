@@ -111,7 +111,7 @@ describe("jandragsbaek/no-polling-loop-in-tests", () => {
         });
     `,
     (output) => {
-      assert.match(output, /Await the `Deferred`/);
+      assert.match(output, /Await the `Deferred`/u);
     },
   );
 

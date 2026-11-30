@@ -145,7 +145,7 @@ const isUnconditionalStatementOfLoopBody = (node: ESTree.Node): boolean => {
   const block = statement?.parent ?? null;
   if (block === null) return false;
   if (LOOPS.has(block.type)) return true;
-  return block.type === "BlockStatement" && block.parent !== null && LOOPS.has(block.parent.type);
+  return block.type === "BlockStatement" && LOOPS.has(block.parent.type);
 };
 
 const isPromiseExecutor = (fn: ESTree.Node) => {

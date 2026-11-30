@@ -1,13 +1,8 @@
 import type { OxlintConfig, OxlintOverride } from "oxlint";
 import * as NodePath from "node:path";
-import * as NodeURL from "node:url";
 
-const here = NodeURL.fileURLToPath(import.meta.url);
-const siblingIndexTsInSourceOrIndexMjsOnceBuilt = `index${NodePath.extname(here)}`;
-const PLUGIN_PATH = NodePath.join(
-  NodePath.dirname(here),
-  siblingIndexTsInSourceOrIndexMjsOnceBuilt,
-);
+const siblingIndexTsInSourceOrIndexMjsOnceBuilt = `index${NodePath.extname(import.meta.filename)}`;
+const PLUGIN_PATH = NodePath.join(import.meta.dirname, siblingIndexTsInSourceOrIndexMjsOnceBuilt);
 const jsPlugins: OxlintConfig["jsPlugins"] = [PLUGIN_PATH];
 
 export const TEST_FILES = [
@@ -90,15 +85,31 @@ const tigerStyleKeepsNestedBranchesAndMainFirst = {
   "unicorn/no-lonely-if": "off",
 } as const;
 
+const COMPLEXITY_MAX_SO_A_FUNCTION_HAS_FEW_PATHS_TO_TEST = 20;
+
+const pedanticRulesThatRepeatOrFightTigerStyle = {
+  "eslint/max-classes-per-file": "off",
+  "eslint/max-lines": "off",
+  "eslint/no-redeclare": "off",
+  "eslint/require-await": "off",
+  "typescript/prefer-readonly-parameter-types": "off",
+  "unicorn/no-useless-switch-case": "off",
+  "unicorn/no-useless-undefined": "off",
+  "unicorn/prefer-query-selector": "off",
+} as const;
+
 export const tigerStyle: OxlintConfig = {
   plugins: ["eslint", "oxc", "unicorn", "typescript"],
   categories: {
     correctness: "error",
     suspicious: "error",
     perf: "error",
+    pedantic: "error",
   },
   rules: {
+    "eslint/complexity": ["error", { max: COMPLEXITY_MAX_SO_A_FUNCTION_HAS_FEW_PATHS_TO_TEST }],
     "eslint/curly": ["error", "multi-line"],
+    "eslint/eqeqeq": ["error", "always", { null: "ignore" }],
     "eslint/max-depth": ["error", { max: 3 }],
     "eslint/max-lines-per-function": [
       "error",
@@ -114,17 +125,26 @@ export const tigerStyle: OxlintConfig = {
     "eslint/no-await-in-loop": "error",
     "eslint/no-bitwise": "error",
     "eslint/no-constant-condition": ["error", { checkLoops: "all" }],
+    "eslint/no-duplicate-imports": "error",
     "eslint/no-empty": "error",
+    "eslint/no-empty-function": "error",
     "eslint/no-implicit-coercion": "error",
     "eslint/no-negated-condition": "error",
     "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": "error",
     "eslint/no-var": "error",
     "eslint/prefer-const": "error",
     "eslint/radix": "error",
+    "typescript/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
+    "typescript/no-import-type-side-effects": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-this-alias": "error",
+    "typescript/no-unnecessary-condition": "error",
     "typescript/only-throw-error": "error",
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/require-array-sort-compare": "error",
@@ -138,6 +158,7 @@ export const tigerStyle: OxlintConfig = {
     "unicorn/require-array-join-separator": "error",
     "unicorn/require-number-to-fixed-digits-argument": "error",
     ...tigerStyleKeepsNestedBranchesAndMainFirst,
+    ...pedanticRulesThatRepeatOrFightTigerStyle,
   },
   overrides: [
     {
@@ -209,9 +230,16 @@ export const tests: OxlintConfig = {
   ],
 };
 
+const pedanticRulesThatMisreadEffect = {
+  "react/rules-of-hooks": "off",
+  "unicorn/no-array-callback-reference": "off",
+  "unicorn/prefer-top-level-await": "off",
+} as const;
+
 export const effect: OxlintConfig = {
   jsPlugins,
   rules: {
+    ...pedanticRulesThatMisreadEffect,
     "jandragsbaek/no-inline-schema-compile": "error",
     "jandragsbaek/no-manual-effect-runtime-in-tests": "error",
     "jandragsbaek/prefer-catch-tags": "error",

@@ -61,7 +61,7 @@ describe("jandragsbaek/no-constant-test", () => {
       });
     `,
     (output) => {
-      assert.match(output, /calls no code/);
+      assert.match(output, /calls no code/u);
     },
   );
 
@@ -79,7 +79,7 @@ describe("jandragsbaek/no-constant-test", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/no-constant-test/g)?.length, 2);
+      assert.equal(output.match(/no-constant-test/gu)?.length, 2);
     },
   );
 });

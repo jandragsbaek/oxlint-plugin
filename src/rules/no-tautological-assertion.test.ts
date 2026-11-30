@@ -45,8 +45,8 @@ describe("jandragsbaek/no-tautological-assertion", () => {
       });
     `,
     (output) => {
-      assert.match(output, /compares a value with itself/);
-      assert.equal(output.match(/no-tautological-assertion/g)?.length, 3);
+      assert.match(output, /compares a value with itself/u);
+      assert.equal(output.match(/no-tautological-assertion/gu)?.length, 3);
     },
   );
 
@@ -61,8 +61,8 @@ describe("jandragsbaek/no-tautological-assertion", () => {
       });
     `,
     (output) => {
-      assert.match(output, /literal against a literal/);
-      assert.equal(output.match(/no-tautological-assertion/g)?.length, 3);
+      assert.match(output, /literal against a literal/u);
+      assert.equal(output.match(/no-tautological-assertion/gu)?.length, 3);
     },
   );
 
@@ -78,7 +78,7 @@ describe("jandragsbaek/no-tautological-assertion", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/no-tautological-assertion/g)?.length, 4);
+      assert.equal(output.match(/no-tautological-assertion/gu)?.length, 4);
     },
   );
 });

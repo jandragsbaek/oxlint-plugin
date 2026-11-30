@@ -6,9 +6,9 @@ const rule = createOxlintRuleHarness("jandragsbaek/no-real-time-wait-in-tests", 
   filename: "fixture.test.ts",
 });
 
-const REAL_CLOCK = /Real-clock wait in a test/;
-const UNDRIVEN = /never fire without `TestClock.adjust`/;
-const MIXED = /they never meet/;
+const REAL_CLOCK = /Real-clock wait in a test/u;
+const UNDRIVEN = /never fire without `TestClock.adjust`/u;
+const MIXED = /they never meet/u;
 
 describe("jandragsbaek/no-real-time-wait-in-tests", () => {
   rule.valid(
@@ -232,7 +232,7 @@ describe("jandragsbaek/no-real-time-wait-in-tests", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/Real-clock wait in a test/g)?.length, 2);
+      assert.equal(output.match(/Real-clock wait in a test/gu)?.length, 2);
       assert.notMatch(output, MIXED);
     },
   );
@@ -250,7 +250,7 @@ describe("jandragsbaek/no-real-time-wait-in-tests", () => {
       });
     `,
     (output) => {
-      assert.equal(output.match(/Real-clock wait in a test/g)?.length, 2);
+      assert.equal(output.match(/Real-clock wait in a test/gu)?.length, 2);
     },
   );
 });

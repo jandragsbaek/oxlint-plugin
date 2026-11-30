@@ -52,7 +52,7 @@ describe("jandragsbaek/no-test-in-loop", () => {
       }
     `,
     (output) => {
-      assert.match(output, /Use it\.each\(cases\)/);
+      assert.match(output, /Use it\.each\(cases\)/u);
     },
   );
 
@@ -69,7 +69,7 @@ describe("jandragsbaek/no-test-in-loop", () => {
       });
     `,
     (output) => {
-      assert.match(output, /Use it\.effect\.each\(cases\)/);
+      assert.match(output, /Use it\.effect\.each\(cases\)/u);
     },
   );
 
@@ -97,8 +97,8 @@ describe("jandragsbaek/no-test-in-loop", () => {
       }
     `,
     (output) => {
-      assert.match(output, /Use describe\.each\(cases\)/);
-      assert.equal(output.match(/no-test-in-loop/g)?.length, 1);
+      assert.match(output, /Use describe\.each\(cases\)/u);
+      assert.equal(output.match(/no-test-in-loop/gu)?.length, 1);
     },
   );
 });

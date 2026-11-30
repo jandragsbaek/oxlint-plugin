@@ -6,8 +6,8 @@ const RULE = "jandragsbaek/no-test-timeout-or-unreasoned-skip";
 const rule = createOxlintRuleHarness(RULE, { filename: "fixture.test.ts" });
 
 const assertTimeoutMessage = (output: string) =>
-  assert.match(output, /project timeout is the ceiling/);
-const assertSkipMessage = (output: string) => assert.match(output, /quarantine: #1234/);
+  assert.match(output, /project timeout is the ceiling/u);
+const assertSkipMessage = (output: string) => assert.match(output, /quarantine: #1234/u);
 
 describe(RULE, () => {
   rule.valid(
@@ -60,7 +60,7 @@ describe(RULE, () => {
     `,
     (output) => {
       assertTimeoutMessage(output);
-      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/g)?.length, 2);
+      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/gu)?.length, 2);
     },
   );
 
@@ -77,7 +77,7 @@ describe(RULE, () => {
     `,
     (output) => {
       assertTimeoutMessage(output);
-      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/g)?.length, 3);
+      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/gu)?.length, 3);
     },
   );
 
@@ -115,7 +115,7 @@ describe(RULE, () => {
     `,
     (output) => {
       assertSkipMessage(output);
-      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/g)?.length, 4);
+      assert.equal(output.match(/no-test-timeout-or-unreasoned-skip/gu)?.length, 4);
     },
   );
   rule.invalid(

@@ -140,7 +140,7 @@ export default defineRule({
       Identifier(node) {
         if (!FOCUS_OR_SKIP_FUNCTIONS.has(node.name)) return;
         const parent = node.parent;
-        if (parent?.type !== "CallExpression" || parent.callee !== node) return;
+        if (parent.type !== "CallExpression" || parent.callee !== node) return;
         reportUnlessQuarantined(node);
       },
       MemberExpression(node) {

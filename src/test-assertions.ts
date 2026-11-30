@@ -176,7 +176,7 @@ const isCalledRightAway = (fn: ESTree.Node) => {
   const call = fn.parent;
   if (call === null || call.type !== "CallExpression") return false;
   if (!Option.exists(unwrapExpression(call.callee), (callee) => callee === fn)) return false;
-  return !isAsync(fn) || call.parent?.type === "AwaitExpression";
+  return !isAsync(fn) || call.parent.type === "AwaitExpression";
 };
 
 export function* descendantsOutsideFunctions(node: ESTree.Node): Generator<ESTree.Node> {
