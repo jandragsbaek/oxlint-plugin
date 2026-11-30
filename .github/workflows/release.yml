@@ -47,7 +47,7 @@ jobs:
         run: |
           heading="## ${GITHUB_REF_NAME#v}"
           awk -v heading="$heading" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > release-notes.md
-          test -s release-notes.md
+          grep -q "[^[:space:]]" release-notes.md
       - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}

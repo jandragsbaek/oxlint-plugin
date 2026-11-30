@@ -214,8 +214,9 @@ boundary. So in such a service:
   check do not need them.
 - Check input at the boundary with a schema, not with asserts. Keep invariants on stored data in
   database constraints.
-- A failed assert fails the request and alerts. It does not stop the process. An assert at
-  startup, on config or constants, stops the process.
+- A failed assert fails the request and alerts. The request error handler catches the assertion
+  error, reports it and answers with a server error, so the process keeps serving other requests.
+  An assert at startup, on config or constants, stops the process.
 - An invariant between constants goes next to the constants, not in a test
   (`no-constant-test`).
 
