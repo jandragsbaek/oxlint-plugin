@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+### Documentation
+
+- README, TigerStyle: how to write an exhaustive `switch` that returns a value
+  (`default: return absurd(x)`), since `consistent-return` needs a `default` and
+  `allowUnreachableCode: false` rejects a `return` after the `switch`. Also notes that
+  `no-use-before-define` is off, and shows Glose's setup with `tigerStyle` and `theming`.
+
 ## 0.4.0
 
 ### Added

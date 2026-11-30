@@ -63,11 +63,16 @@ The presets that take `files` skip test files. `excludeFiles` skips more. Globs 
 ```ts
 extends: [
   recommended,
+  tigerStyle,
   tests,
   effect,
   react,
   reactCompiler({ files: ["apps/web/src/**/*.{ts,tsx}"] }),
   productCopy({ files: ["apps/*/src/**", "packages/*/src/**"] }),
+  theming({
+    files: ["apps/*/src/**"],
+    message: "Read a token from apps/web/src/styles/themes instead of a color literal.",
+  }),
   uiText({
     files: ["apps/web/src/**"],
     message: "Move this text to apps/web/src/i18n and read it with useT().",
@@ -87,7 +92,7 @@ TypeScript, as far as built-in Oxlint rules reach:
   parameters; 3 nested callbacks. Test files skip the function length and callback limits.
 - Simple control flow: braces on each `if` that spans lines, no nested ternaries, no negated
   conditions with an `else`. `no-lonely-if` and `no-else-return` stay off, so `else { if }` trees
-  are allowed.
+  are allowed. `no-use-before-define` is off, so the main function can come before its helpers.
 - Every error is handled: no floating or misused promises, throw only errors, exhaustive
   `switch`, no non-null assertions, strict boolean conditions (no strings, numbers or nullable objects as conditions).
 - Explicit options and intent: `radix`, sort comparators, join separators, no bitwise or implicit
@@ -109,6 +114,29 @@ Turn on these compiler options too; a lint preset cannot set them:
 "allowUnreachableCode": false,
 "allowUnusedLabels": false
 ```
+
+#### Exhaustive `switch`
+
+A `switch` over a union that returns a value ends in a `default` that calls a function taking
+`never`, such as Effect's `absurd`:
+
+```ts
+const label = (kind: Kind): string => {
+  switch (kind) {
+    case "note":
+      return "Note";
+    case "source":
+      return "Source";
+    default:
+      return absurd(kind);
+  }
+};
+```
+
+`consistent-return` (in `suspicious`) does not see that a `switch` covering every case returns
+on every path, so it needs the `default`. A `return absurd(kind)` after the `switch` does not
+work: with `allowUnreachableCode: false` it is unreachable code. A new member of `Kind` fails
+twice, in `switch-exhaustiveness-check` and as a type error at `absurd(kind)`.
 
 ### Rules
 
