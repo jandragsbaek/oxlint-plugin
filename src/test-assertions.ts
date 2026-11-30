@@ -8,6 +8,7 @@ const EXPECT_ROOT = "expect";
 const EXPECT_ROOT_MODIFIERS = new Set(["soft"]);
 const EXPECT_CHAIN_MODIFIERS = new Set(["not", "resolves", "rejects"]);
 const ASSERT_ROOTS = new Set(["assert", "NodeAssert"]);
+const CALLABLE_ASSERT = "assert";
 const TEST_ROOTS = new Set(["it", "test"]);
 const TEST_CHAIN_MEMBERS_THAT_DO_NOT_DECLARE_A_TEST = new Set(["layer", "todo"]);
 
@@ -75,7 +76,7 @@ const parseExpect = (call: ESTree.CallExpression): Option.Option<ExpectAssertion
 const parseAssert = (call: ESTree.CallExpression): Option.Option<AssertAssertion> => {
   const callee = unwrapExpression(call.callee);
   if (Option.isNone(callee)) return Option.none();
-  if (callee.value.type === "Identifier" && ASSERT_ROOTS.has(callee.value.name)) {
+  if (callee.value.type === "Identifier" && callee.value.name === CALLABLE_ASSERT) {
     return Option.some({ kind: "assert", call, method: "", args: call.arguments });
   }
   if (callee.value.type !== "MemberExpression") return Option.none();
@@ -146,18 +147,75 @@ export const testCallback = (call: ESTree.CallExpression): Option.Option<TestCal
     : Option.none();
 };
 
-export function* descendants(node: ESTree.Node): Generator<ESTree.Node> {
+function* children(node: ESTree.Node): Generator<ESTree.Node> {
   for (const [key, value] of Object.entries(node)) {
     if (key === "parent") continue;
-    const children: ReadonlyArray<unknown> = Array.isArray(value) ? value : [value];
-    for (const child of children) {
-      if (isAstNode(child)) {
-        yield child;
-        yield* descendants(child);
-      }
+    const values: ReadonlyArray<unknown> = Array.isArray(value) ? value : [value];
+    for (const child of values) {
+      if (isAstNode(child)) yield child;
     }
   }
 }
+
+export function* descendants(node: ESTree.Node): Generator<ESTree.Node> {
+  for (const child of children(node)) {
+    yield child;
+    yield* descendants(child);
+  }
+}
+
+const FUNCTION_TYPES = new Set([
+  "ArrowFunctionExpression",
+  "FunctionDeclaration",
+  "FunctionExpression",
+]);
+
+export function* descendantsOutsideFunctions(node: ESTree.Node): Generator<ESTree.Node> {
+  for (const child of children(node)) {
+    if (FUNCTION_TYPES.has(child.type)) continue;
+    yield child;
+    yield* descendantsOutsideFunctions(child);
+  }
+}
+
+const NODES_THAT_RUN_CODE = new Set([
+  "AwaitExpression",
+  "CallExpression",
+  "ImportExpression",
+  "JSXElement",
+  "JSXFragment",
+  "NewExpression",
+  "TaggedTemplateExpression",
+  "YieldExpression",
+]);
+
+export const runsCode = (node: ESTree.Node) =>
+  NODES_THAT_RUN_CODE.has(node.type) ||
+  [...descendants(node)].some((child) => NODES_THAT_RUN_CODE.has(child.type));
+
+const COMPARISON_OPERATORS = new Set(["<", "<=", ">", ">=", "==", "===", "!=", "!=="]);
+
+export interface AssertionSides {
+  readonly actual: Option.Option<ESTree.Node>;
+  readonly expected: ReadonlyArray<ESTree.Node>;
+}
+
+export const assertionSides = (assertion: Assertion): AssertionSides => {
+  if (assertion.kind === "expect") {
+    return { actual: assertion.actual, expected: assertion.expected };
+  }
+  const [first, ...rest] = assertion.args;
+  const comparison = unwrapExpression(first);
+  if (
+    rest.length === 0 &&
+    Option.isSome(comparison) &&
+    comparison.value.type === "BinaryExpression" &&
+    COMPARISON_OPERATORS.has(comparison.value.operator)
+  ) {
+    return { actual: Option.some(comparison.value.left), expected: [comparison.value.right] };
+  }
+  return { actual: Option.fromNullishOr(first), expected: rest };
+};
 
 export const isLiteralValue = (node: unknown): boolean => {
   const expression = unwrapExpression(node);

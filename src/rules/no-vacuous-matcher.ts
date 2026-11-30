@@ -17,28 +17,22 @@ const NEGATED_MATCHERS_THAT_PASS_FOR_ANY_STRING = new Set([
   "toBeUndefined",
 ]);
 const ASSERT_METHODS_THAT_PASS_FOR_ANY_STRING = new Set(["", "exists", "isDefined", "isOk", "ok"]);
-const ASSERT_METHODS_THAT_COMPARE_TWO_VALUES = new Set(["equal", "strictEqual", "typeOf"]);
 const EQUALITY_MATCHERS = new Set(["toBe", "toEqual", "toStrictEqual"]);
-const SIZE_PROPERTIES = new Set(["length", "size"]);
+const LENGTH = "length";
 
 const EMPTY_OBJECT_MESSAGE =
   "`toMatchObject({})` matches any object. Name the properties the result must have.";
 const REGEX_MESSAGE =
   "A RegExp inside `toMatchObject` matches any value. Use `expect.stringMatching(/…/)`.";
 const SIZE_MESSAGE =
-  "A length or size is never negative, so this assertion cannot fail. Assert the exact count.";
+  "A length is never negative, so this assertion cannot fail. Assert the exact count.";
 const TYPEOF_MESSAGE =
   "`typeof` always gives a non-empty string, so this assertion cannot fail. Assert the value.";
-const FUNCTION_MESSAGE =
-  "The type checker already proves that this is a function. Call it and assert what it returns.";
 const ANYTHING_MESSAGE =
   "`expect.anything()` as the whole expected value checks only that the result is not null. Assert the value.";
 
 const nodeIs = (node: unknown, predicate: (value: ESTree.Node) => boolean) =>
   Option.exists(unwrapExpression(node), predicate);
-
-const isStringLiteral = (node: unknown, text: string) =>
-  nodeIs(node, (value) => value.type === "Literal" && value.value === text);
 
 const isIdentifierNamed = (node: unknown, name: string) =>
   nodeIs(node, (value) => value.type === "Identifier" && value.name === name);
@@ -53,12 +47,12 @@ const isNumber = (node: unknown, number: number): boolean =>
         isNumber(value.argument, -number)),
   );
 
-const isSizeRead = (node: unknown) =>
+const isLengthRead = (node: unknown) =>
   nodeIs(
     node,
     (value) =>
       value.type === "MemberExpression" &&
-      Option.exists(getPropertyName(value.property), (name) => SIZE_PROPERTIES.has(name)),
+      Option.exists(getPropertyName(value.property), (name) => name === LENGTH),
   );
 
 const holdsRegexLiteral = (node: unknown): boolean =>
@@ -110,7 +104,7 @@ const checkExpect = (assertion: ExpectAssertion): Option.Option<string> => {
   if (EQUALITY_MATCHERS.has(matcher) && isExpectAnything(first)) {
     return Option.some(ANYTHING_MESSAGE);
   }
-  const sizeRead = Option.exists(assertion.actual, isSizeRead);
+  const sizeRead = Option.exists(assertion.actual, isLengthRead);
   if (
     sizeRead &&
     ((matcher === "toBeGreaterThanOrEqual" && isNumber(first, 0)) ||
@@ -118,11 +112,7 @@ const checkExpect = (assertion: ExpectAssertion): Option.Option<string> => {
   ) {
     return Option.some(SIZE_MESSAGE);
   }
-  const checksFunction =
-    (typeofActual && EQUALITY_MATCHERS.has(matcher) && isStringLiteral(first, "function")) ||
-    (matcher === "toBeTypeOf" && isStringLiteral(first, "function")) ||
-    (matcher === "toBeInstanceOf" && isIdentifierNamed(first, "Function"));
-  return checksFunction ? Option.some(FUNCTION_MESSAGE) : Option.none();
+  return Option.none();
 };
 
 const checkAssert = (assertion: AssertAssertion): Option.Option<string> => {
@@ -135,16 +125,13 @@ const checkAssert = (assertion: AssertAssertion): Option.Option<string> => {
     return Option.some(TYPEOF_MESSAGE);
   }
   if (
-    isSizeRead(first) &&
+    isLengthRead(first) &&
     ((method === "isAtLeast" && isNumber(second, 0)) ||
       (method === "isAbove" && isNumber(second, -1)))
   ) {
     return Option.some(SIZE_MESSAGE);
   }
-  const checksFunction =
-    method === "isFunction" ||
-    (ASSERT_METHODS_THAT_COMPARE_TWO_VALUES.has(method) && isStringLiteral(second, "function"));
-  return checksFunction ? Option.some(FUNCTION_MESSAGE) : Option.none();
+  return Option.none();
 };
 
 export default defineRule({
@@ -152,7 +139,7 @@ export default defineRule({
     type: "problem",
     docs: {
       description:
-        "Disallow matchers that pass for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a size `>= 0`, `typeof` checked for truthiness, and function-type checks.",
+        "Disallow matchers that pass for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a length `>= 0`, and `typeof` checked for truthiness.",
     },
   },
   create(context) {

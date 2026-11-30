@@ -34,6 +34,11 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
         } catch {
           retry();
         }
+        try {
+          emitter.on("saved", (event) => expect(event.id).toBe(1));
+        } catch {
+          retry();
+        }
       });
     `,
   );

@@ -4,6 +4,7 @@ import * as Option from "effect/Option";
 import {
   isLiteralValue,
   isTestFile,
+  runsCode,
   parseAssertion,
   type AssertAssertion,
   type ExpectAssertion,
@@ -53,13 +54,16 @@ type SourceText = (node: ESTree.Node) => string;
 
 const normalized = (text: string) => text.replaceAll(/\s+/gu, "");
 
+const isSameStableValue = (left: ESTree.Node, right: ESTree.Node, text: SourceText) =>
+  !runsCode(left) && normalized(text(left)) === normalized(text(right));
+
 const isLengthOf = (expected: ESTree.Node, actual: ESTree.Node, text: SourceText) => {
   const member = unwrapExpression(expected);
   if (Option.isNone(member) || member.value.type !== "MemberExpression") return false;
   if (!Option.exists(getPropertyName(member.value.property), (name) => name === "length")) {
     return false;
   }
-  return normalized(text(member.value.object)) === normalized(text(actual));
+  return isSameStableValue(member.value.object, actual, text);
 };
 
 const checkExpect = (assertion: ExpectAssertion, text: SourceText): Option.Option<string> => {
@@ -76,7 +80,7 @@ const checkExpect = (assertion: ExpectAssertion, text: SourceText): Option.Optio
   }
   if (
     EXPECT_MATCHERS_THAT_COMPARE_TWO_VALUES.has(assertion.matcher) &&
-    normalized(text(actual)) === normalized(text(first))
+    isSameStableValue(actual, first, text)
   ) {
     return Option.some(SAME_VALUE_MESSAGE);
   }
@@ -93,9 +97,7 @@ const checkAssert = (assertion: AssertAssertion, text: SourceText): Option.Optio
     return Option.none();
   }
   if (isLiteralValue(first) && isLiteralValue(second)) return Option.some(LITERAL_MESSAGE);
-  return normalized(text(first)) === normalized(text(second))
-    ? Option.some(SAME_VALUE_MESSAGE)
-    : Option.none();
+  return isSameStableValue(first, second, text) ? Option.some(SAME_VALUE_MESSAGE) : Option.none();
 };
 
 export default defineRule({

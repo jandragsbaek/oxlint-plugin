@@ -32,6 +32,10 @@ describe("jandragsbaek/no-constant-test", () => {
         assert.strictEqual(yield* load, 1);
       }));
       it("has no assertion yet", () => {});
+      it("keeps the flag on", () => {
+        expect(flags.enabled).toBe(true);
+        expect(DEFAULT_TIMEOUT_MS).toBe(30_000);
+      });
       it.todo("documents later");
     `,
   );

@@ -1,4 +1,4 @@
-import { describe } from "@effect/vitest";
+import { assert, describe } from "@effect/vitest";
 
 import { createOxlintRuleHarness } from "../../test/utils.ts";
 
@@ -17,6 +17,8 @@ describe("jandragsbaek/no-mocked-subject", () => {
       vi.mock("./payment");
       vi.mock("./cart-store.ts");
       vi.mock("cart");
+      vi.mock("./dependency/cart");
+      vi.mock("@/cart");
       vi.mock("./cart", async (importOriginal) => ({ ...(await importOriginal()), now: vi.fn() }));
       vi.mock(import("./tax"));
     `,
@@ -31,13 +33,16 @@ describe("jandragsbaek/no-mocked-subject", () => {
   );
 
   rule.invalid(
-    "reports the subject with an extension, through an alias or by import",
+    "reports the subject with an extension, from another path or by import",
     `
       import { vi } from "vitest";
       vi.mock("../src/cart.ts", () => ({ total: () => 3 }));
-      vi.doMock("@/cart");
+      vi.doMock("./cart?raw");
       vi.mock(import("./cart"));
     `,
+    (output) => {
+      assert.equal(output.match(/no-mocked-subject/g)?.length, 3);
+    },
   );
 
   indexRule.invalid(
@@ -45,6 +50,10 @@ describe("jandragsbaek/no-mocked-subject", () => {
     `
       import { vi } from "vitest";
       vi.mock("../cart");
+      vi.mock(".");
     `,
+    (output) => {
+      assert.equal(output.match(/no-mocked-subject/g)?.length, 2);
+    },
   );
 });

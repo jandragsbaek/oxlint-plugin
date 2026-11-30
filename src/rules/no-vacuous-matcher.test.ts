@@ -18,6 +18,10 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
         expect(list.length).toBeGreaterThanOrEqual(1);
         expect(typeof value).toBe("string");
         expect(handler).toBeTypeOf("object");
+        expect(typeof makeCallback()).toBe("function");
+        expect(parsed.size).toBeGreaterThanOrEqual(0);
+        assert.isFunction(handler);
+        assert.equal(result, "function");
         expect(result).toEqual({ id: expect.anything() });
         expect(typeof value).not.toBe("undefined");
         assert.isAtLeast(list.length, 2);
@@ -49,7 +53,7 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
       import { assert, expect, it } from "vitest";
       it("lists", () => {
         expect(list.length).toBeGreaterThanOrEqual(0);
-        expect(map.size).toBeGreaterThan(-1);
+        expect(name.length).toBeGreaterThan(-1);
         expect(typeof value).toBeDefined();
         expect(typeof value).not.toBeUndefined();
         assert.isAtLeast(list.length, 0);
@@ -64,22 +68,15 @@ describe("jandragsbaek/no-vacuous-matcher", () => {
   );
 
   rule.invalid(
-    "reports function-type checks and expect.anything as the whole value",
+    "reports expect.anything as the whole value",
     `
-      import { assert, expect, it } from "vitest";
-      it("exports", () => {
-        expect(typeof createCart).toBe("function");
-        expect(createCart).toBeTypeOf("function");
-        expect(createCart).toBeInstanceOf(Function);
-        assert.isFunction(createCart);
-        assert.typeOf(createCart, "function");
+      import { expect, it } from "vitest";
+      it("creates", () => {
         expect(createCart()).toEqual(expect.anything());
       });
     `,
     (output) => {
-      assert.match(output, /proves that this is a function/);
       assert.match(output, /not null/);
-      assert.equal(output.match(/no-vacuous-matcher/g)?.length, 6);
     },
   );
 });

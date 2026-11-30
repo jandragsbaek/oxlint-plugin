@@ -24,6 +24,19 @@ describe("jandragsbaek/no-mock-echo", () => {
     `,
   );
 
+  rule.valid(
+    "allows a spy that calls through and vi.mocked as a type helper",
+    `
+      import { expect, it, vi } from "vitest";
+      import { fetchUser, subject } from "./api";
+      it("observes", async () => {
+        vi.spyOn(subject, "run");
+        expect(subject.run()).toBe(4);
+        expect(await vi.mocked(fetchUser)("2")).toEqual({ name: "Bo" });
+      });
+    `,
+  );
+
   rule.invalid(
     "reports a call of the mock itself",
     `

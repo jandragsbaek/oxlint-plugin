@@ -17,6 +17,8 @@ describe("jandragsbaek/no-tautological-assertion", () => {
         expect(total([1, 2])).toBe(3);
         expect("a@b.dk").toMatch(EMAIL_PATTERN);
         expect(createId()).not.toBe(createId());
+        expect(nextId()).toBe(nextId());
+        expect(format(user)).toEqual(format(user));
         expect(items).toHaveLength(other.length);
         assert.strictEqual(total([2]), 2);
         assert.isTrue(isValid(input));
@@ -36,7 +38,7 @@ describe("jandragsbaek/no-tautological-assertion", () => {
     `
       import { expect, it } from "vitest";
       it("formats", () => {
-        expect(format(user)).toEqual(format( user ));
+        expect(user.name).toEqual(user .name);
         expect(list).toHaveLength(list.length);
         expect(count).toBeGreaterThanOrEqual(count);
       });

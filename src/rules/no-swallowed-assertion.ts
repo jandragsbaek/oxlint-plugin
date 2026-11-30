@@ -1,12 +1,17 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 
-import { descendants, isAssertionMachinery, isTestFile } from "../test-assertions.ts";
+import {
+  descendants,
+  descendantsOutsideFunctions,
+  isAssertionMachinery,
+  isTestFile,
+} from "../test-assertions.ts";
 
 const MESSAGE =
   "The `catch` here catches the assertion error too, so this assertion cannot fail the test. Rethrow in the `catch`, or use `expect(…).rejects` / `toThrow`.";
 
 const firstAssertionIn = (node: ESTree.Node): ESTree.Node | undefined => {
-  for (const child of descendants(node)) {
+  for (const child of descendantsOutsideFunctions(node)) {
     if (child.type === "CallExpression" && isAssertionMachinery(child)) return child;
   }
   return undefined;

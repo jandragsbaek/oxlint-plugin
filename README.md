@@ -87,18 +87,20 @@ A test that cannot fail gives coverage but finds no bugs. AI agents write these 
 people write them too. `tests` rejects the forms that a single file shows:
 
 - A test with no assertion (`vitest/expect-expect`; `assert` and `assert.*` count).
-- A value compared with itself, or a literal with a literal: `expect(f(1)).toBe(f(1))`,
-  `expect(true).toBe(true)`, `toHaveLength(list.length)` (`no-tautological-assertion`).
+- A value compared with itself, or a literal with a literal: `expect(user).toEqual(user)`,
+  `expect(true).toBe(true)`, `toHaveLength(list.length)` (`no-tautological-assertion`). A
+  call such as `expect(f(1)).toBe(f(1))` passes: two calls can give different values.
 - A matcher that passes for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a
-  length `>= 0`, `typeof x` checked for truthiness, a check that a function is a function
-  (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
+  `.length` `>= 0`, `typeof x` checked for truthiness (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
   `not.toBeUndefined` (`vitest/no-restricted-matchers`).
-- A test that calls no code and checks only constants or data it made (`no-constant-test`).
-  An invariant between constants goes next to them as an `assert` or a `satisfies` type.
+- A test that calls no code and checks only data it made, or a relation between constants
+  (`no-constant-test`). That invariant goes next to the constants as an `assert` or a
+  `satisfies` type. A test that pins an imported value to a literal, such as
+  `expect(DEFAULT_TIMEOUT_MS).toBe(30_000)`, is a contract and passes.
 - An assertion on what the test told a mock to return (`no-mock-echo`), and a test file that
-  mocks the module it tests (`no-mocked-subject`).
-- A number with floating-point rounding noise, such as `0.30000000000000004`: the test copied
-  the output (`no-float-noise-oracle`).
+  mocks the module it tests, by relative path (`no-mocked-subject`).
+- An expected value with floating-point rounding noise, such as `toBe(0.30000000000000004)`:
+  the test copied the output (`no-float-noise-oracle`).
 - An assertion that a `catch` swallows (`no-swallowed-assertion`) or that runs only in a `catch`
   or an `if` (`vitest/no-conditional-expect`).
 - `toThrow()` with no message (`vitest/require-to-throw-message`), `toHaveBeenCalled()` with no
@@ -232,11 +234,11 @@ All rules have the `jandragsbaek/` prefix.
 | `max-file-lines`                     | Files longer than 500 lines (option `max`). A file that must stay long says why: `/* oxlint-disable jandragsbaek/max-file-lines -- <why> */`. |
 | `max-file-lines-hard`                | Files longer than 750 lines (option `max`). No disable directive silences it: split the file.                                                 |
 | `namespace-node-imports`             | Node built-ins imported other than as a namespace with the canonical name (`import * as NodeFS from "node:fs"`).                              |
-| `no-constant-test`                   | Tests that call no code and check only constants or data the test made.                                                                       |
+| `no-constant-test`                   | Tests that call no code and check only data the test made or a relation between constants.                                                    |
 | `no-dom-test-environment`            | Per-file Vitest environment pragmas and DOM emulator imports (jsdom, happy-dom).                                                              |
 | `no-em-dash-copy`                    | Em dashes in strings and JSX text.                                                                                                            |
 | `no-explanatory-comments`            | Every comment except a license header at the top of the file and tool directives. See [Comments](#comments).                                  |
-| `no-float-noise-oracle`              | Numbers with floating-point rounding noise in tests, such as `0.30000000000000004`.                                                           |
+| `no-float-noise-oracle`              | Expected values with floating-point rounding noise, such as `toBe(0.30000000000000004)`.                                                      |
 | `no-hookless-use-function`           | `use*` functions that call no hook; the React Compiler skips them.                                                                            |
 | `no-inline-schema-compile`           | Effect Schema decoders and encoders compiled inside function bodies.                                                                          |
 | `no-manual-effect-runtime-in-tests`  | Effect runtimes made or run by hand in tests; use `@effect/vitest`.                                                                           |

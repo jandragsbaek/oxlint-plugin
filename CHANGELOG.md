@@ -5,14 +5,15 @@
 ### Breaking
 
 - `tests` rejects [bogus tests](README.md#bogus-tests), tests that cannot fail. New rules:
-  - `jandragsbaek/no-tautological-assertion`: a value compared with itself, or a literal with a
-    literal.
+  - `jandragsbaek/no-tautological-assertion`: a value compared with itself (no calls), or a
+    literal with a literal.
   - `jandragsbaek/no-vacuous-matcher`: `toMatchObject({})`, a RegExp in `toMatchObject` (it
-    matches any value), a length `>= 0`, `typeof` checked for truthiness, function-type checks.
-  - `jandragsbaek/no-constant-test`: a test that calls no code.
+    matches any value), a `.length` `>= 0`, `typeof` checked for truthiness.
+  - `jandragsbaek/no-constant-test`: a test that calls no code and checks data it made, or a
+    relation between constants.
   - `jandragsbaek/no-mock-echo`: an assertion on what the test told a mock to return.
   - `jandragsbaek/no-mocked-subject`: a test file that mocks the module it tests.
-  - `jandragsbaek/no-float-noise-oracle`: a number copied from floating-point output.
+  - `jandragsbaek/no-float-noise-oracle`: an expected value copied from floating-point output.
   - `jandragsbaek/no-swallowed-assertion`: an assertion that a `catch` swallows.
 - `tests` turns on Oxlint's `vitest` plugin. In test files: `expect-expect` (with `assert` and
   `assert.*`), `no-conditional-expect`, `no-identical-title`, `no-restricted-matchers` for
