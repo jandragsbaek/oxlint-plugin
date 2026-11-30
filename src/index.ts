@@ -1,5 +1,11 @@
 import { definePlugin } from "@oxlint/plugins";
 
+import noVacuousMatcher from "./rules/no-vacuous-matcher.ts";
+import noSwallowedAssertion from "./rules/no-swallowed-assertion.ts";
+import noMockedSubject from "./rules/no-mocked-subject.ts";
+import noMockEcho from "./rules/no-mock-echo.ts";
+import noFloatNoiseOracle from "./rules/no-float-noise-oracle.ts";
+import noConstantTest from "./rules/no-constant-test.ts";
 import maxFileLines from "./rules/max-file-lines.ts";
 import maxFileLinesHard from "./rules/max-file-lines-hard.ts";
 import namespaceNodeImports from "./rules/namespace-node-imports.ts";
@@ -11,6 +17,7 @@ import noInlineSchemaCompile from "./rules/no-inline-schema-compile.ts";
 import noManualEffectRuntimeInTests from "./rules/no-manual-effect-runtime-in-tests.ts";
 import noManualMemo from "./rules/no-manual-memo.ts";
 import noRawColor from "./rules/no-raw-color.ts";
+import noTautologicalAssertion from "./rules/no-tautological-assertion.ts";
 import noPollingLoopInTests from "./rules/no-polling-loop-in-tests.ts";
 import noRealTimeWaitInTests from "./rules/no-real-time-wait-in-tests.ts";
 import noTestInLoop from "./rules/no-test-in-loop.ts";
@@ -28,6 +35,12 @@ export default definePlugin({
     name: "jandragsbaek",
   },
   rules: {
+    "no-vacuous-matcher": noVacuousMatcher,
+    "no-swallowed-assertion": noSwallowedAssertion,
+    "no-mocked-subject": noMockedSubject,
+    "no-mock-echo": noMockEcho,
+    "no-float-noise-oracle": noFloatNoiseOracle,
+    "no-constant-test": noConstantTest,
     "max-file-lines": maxFileLines,
     "max-file-lines-hard": maxFileLinesHard,
     "namespace-node-imports": namespaceNodeImports,
@@ -40,6 +53,7 @@ export default definePlugin({
     "no-manual-memo": noManualMemo,
     "no-polling-loop-in-tests": noPollingLoopInTests,
     "no-raw-color": noRawColor,
+    "no-tautological-assertion": noTautologicalAssertion,
     "no-real-time-wait-in-tests": noRealTimeWaitInTests,
     "no-test-in-loop": noTestInLoop,
     "no-test-timeout-or-unreasoned-skip": noTestTimeoutOrUnreasonedSkip,
