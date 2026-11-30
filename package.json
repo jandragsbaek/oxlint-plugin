@@ -1,7 +1,7 @@
 {
   "name": "@jandragsbaek/oxlint-plugin",
-  "version": "0.4.1",
-  "description": "Oxlint rules and presets for tests, Effect, React and product copy.",
+  "version": "0.5.0",
+  "description": "Oxlint rules and presets for TigerStyle, tests, Effect, React, theming, UI text and product copy.",
   "keywords": [
     "effect",
     "lint",
@@ -9,6 +9,7 @@
     "oxlint-plugin",
     "react",
     "react-compiler",
+    "tigerstyle",
     "vitest"
   ],
   "homepage": "https://github.com/jandragsbaek/oxlint-plugin#readme",

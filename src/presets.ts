@@ -83,7 +83,7 @@ export const recommended: OxlintConfig = {
 
 const FUNCTION_LINES_MAX_SO_A_FUNCTION_FITS_ON_ONE_SCREEN = 70;
 
-const tigerStyleKeepsElseIfTreesAndMainFirst = {
+const tigerStyleKeepsNestedBranchesAndMainFirst = {
   "eslint/no-else-return": "off",
   "eslint/no-lonely-if": "off",
   "eslint/no-use-before-define": "off",
@@ -113,6 +113,7 @@ export const tigerStyle: OxlintConfig = {
     "eslint/max-params": ["error", { max: 3 }],
     "eslint/no-await-in-loop": "error",
     "eslint/no-bitwise": "error",
+    "eslint/no-constant-condition": ["error", { checkLoops: "all" }],
     "eslint/no-empty": "error",
     "eslint/no-implicit-coercion": "error",
     "eslint/no-negated-condition": "error",
@@ -136,7 +137,7 @@ export const tigerStyle: OxlintConfig = {
     "unicorn/no-new-buffer": "error",
     "unicorn/require-array-join-separator": "error",
     "unicorn/require-number-to-fixed-digits-argument": "error",
-    ...tigerStyleKeepsElseIfTreesAndMainFirst,
+    ...tigerStyleKeepsNestedBranchesAndMainFirst,
   },
   overrides: [
     {
