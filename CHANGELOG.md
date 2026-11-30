@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+### Documentation
+
+- `docs/rules.md`: each rule with the reason it exists, a bad example and a good example. A
+  test runs Oxlint on every example, and fails when a rule has no bad and good example.
+- README: the intro names the bogus-test rules, `no-vacuous-matcher` lists
+  `toEqual(expect.anything())`, and `expect-expect` lists every assertion name it counts.
+
 ## 0.6.0
 
 ### Breaking
@@ -8,20 +17,21 @@
   - `jandragsbaek/no-tautological-assertion`: a name compared with itself, or a
     literal with a literal.
   - `jandragsbaek/no-vacuous-matcher`: `toMatchObject({})`, a RegExp in `toMatchObject` (it
-    matches any value), a `.length` `>= 0`, `typeof` checked for truthiness.
+    matches any value), a `.length` `>= 0`, `typeof` checked for truthiness,
+    `toEqual(expect.anything())`.
   - `jandragsbaek/no-constant-test`: a test that calls no code and checks data it made, or a
     relation between constants.
   - `jandragsbaek/no-mock-echo`: an assertion on what the test told a mock to return.
   - `jandragsbaek/no-mocked-subject`: a test file that mocks the module it tests.
   - `jandragsbaek/no-float-noise-oracle`: an expected value copied from floating-point output.
   - `jandragsbaek/no-swallowed-assertion`: an assertion that a `catch` swallows.
-- `tests` turns on Oxlint's `vitest` plugin. In test files: `expect-expect` (with `assert` and
-  `assert.*`), `no-conditional-expect`, `no-identical-title`, `no-restricted-matchers` for
-  `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull` and `not.toBeUndefined`,
-  `prefer-called-with`, `require-to-throw-message`, `valid-expect`, `valid-expect-in-promise`
-  and `valid-title`. The categories a project turns on also apply to the plugin's other rules.
-  `no-disabled-tests`, `no-focused-tests`, `warn-todo` and `require-mock-type-parameters` are
-  off.
+- `tests` turns on Oxlint's `vitest` plugin. In test files: `expect-expect` (`expect`,
+  `expectTypeOf`, `assert`, `assert.*` and `NodeAssert.*` count), `no-conditional-expect`,
+  `no-identical-title`, `no-restricted-matchers` for `toBeDefined`, `toBeTruthy`, `toBeFalsy`,
+  `not.toBeNull` and `not.toBeUndefined`, `prefer-called-with`, `require-to-throw-message`,
+  `valid-expect`, `valid-expect-in-promise` and `valid-title`. The categories a project turns
+  on also apply to the plugin's other rules. `no-disabled-tests`, `no-focused-tests`,
+  `warn-todo` and `require-mock-type-parameters` are off.
 
 ## 0.5.0
 

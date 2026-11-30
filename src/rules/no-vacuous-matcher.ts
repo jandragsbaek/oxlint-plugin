@@ -139,7 +139,7 @@ export default defineRule({
     type: "problem",
     docs: {
       description:
-        "Disallow matchers that pass for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a length `>= 0`, and `typeof` checked for truthiness.",
+        "Disallow matchers that pass for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a `.length >= 0`, `typeof` checked for truthiness, and `toEqual(expect.anything())`.",
     },
   },
   create(context) {

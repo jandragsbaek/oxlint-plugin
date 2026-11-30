@@ -1,9 +1,9 @@
 # @jandragsbaek/oxlint-plugin
 
 Oxlint rules and presets, learned in real projects and shared between them. The rules keep
-tests deterministic, Effect code idiomatic, React code honest about its effects, files short,
-and code free of comments that explain it. `tigerStyle` brings TigerBeetle's strict style to
-TypeScript.
+tests deterministic, reject tests that cannot fail, and keep Effect code idiomatic, React code
+honest about its effects, files short, and code free of comments that explain it. `tigerStyle`
+brings TigerBeetle's strict style to TypeScript.
 
 The rules started in [Glose](https://github.com/jandragsbaek/glose) and are adapted from
 [T3 Code](https://github.com/pingdotgg/t3code) under its MIT license.
@@ -86,13 +86,15 @@ extends: [
 A test that cannot fail gives coverage but finds no bugs. AI agents write these often, and
 people write them too. `tests` rejects the forms that a single file shows:
 
-- A test with no assertion (`vitest/expect-expect`; `assert` and `assert.*` count).
+- A test with no assertion (`vitest/expect-expect`; `expect`, `expectTypeOf`, `assert`,
+  `assert.*` and `NodeAssert.*` count).
 - A value compared with itself, or a literal with a literal: `expect(user).toEqual(user)`,
   `expect(true).toBe(true)`, `toHaveLength(list.length)` (`no-tautological-assertion`). A
   call or a property read such as `expect(f(1)).toBe(f(1))` passes: two reads can give
   different values.
 - A matcher that passes for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a
-  `.length` `>= 0`, `typeof x` checked for truthiness (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
+  `.length` `>= 0`, `typeof x` checked for truthiness, `toEqual(expect.anything())`
+  (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
   `not.toBeUndefined` (`vitest/no-restricted-matchers`).
 - A test that calls no code and checks only data it made, or a relation between constants
   (`no-constant-test`). That invariant goes next to the constants as an `assert` or a
@@ -229,6 +231,8 @@ A new member of `Kind` fails twice: in `switch-exhaustiveness-check`, which does
 ### Rules
 
 All rules have the `jandragsbaek/` prefix.
+[docs/rules.md](https://github.com/jandragsbaek/oxlint-plugin/blob/main/docs/rules.md) shows
+why each rule exists, with bad and good code. A test runs Oxlint on every example.
 
 | Rule                                 | Rejects                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -273,9 +277,9 @@ The code explains itself: names, types, small functions and tests carry what a c
   - lint: `oxlint-disable*`, `oxlint-enable`, `eslint-disable*`, `eslint-enable`, `biome-ignore`
   - type checker: `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, `@ts-check`,
     `/// <reference …>`, `/// <amd-module …>`, `/// <amd-dependency …>`, `@effect-diagnostics`
-  - bundler and JSX: `@__PURE__`, `@__NO_SIDE_EFFECTS__` (and their `#__` forms), `@jsx`, `@jsxFrag`,
-    `@jsxImportSource`, `@jsxRuntime`, `@vite-ignore`, `webpack*:` and `turbopack*:` magic
-    comments, `# sourceMappingURL=`, `# sourceURL=`
+  - bundler and JSX: `@__PURE__`, `@__NO_SIDE_EFFECTS__` (and their `#__` forms), `@jsx`,
+    `@jsxFrag`, `@jsxImportSource`, `@jsxRuntime`, `@vite-ignore`, `webpack*:` and
+    `turbopack*:` magic comments, `# sourceMappingURL=`, `# sourceURL=`
   - formatter: `oxfmt-ignore`, `prettier-ignore`, `dprint-ignore`
   - coverage: `v8 ignore`, `c8 ignore`, `istanbul ignore`, `node:coverage`
   - tests and editors: `@vitest-environment`, `@jest-environment`, `@refresh reset`, `cspell:`,
