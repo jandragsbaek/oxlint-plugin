@@ -1,6 +1,6 @@
 {
   "name": "@jandragsbaek/oxlint-plugin",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Oxlint rules and presets for TigerStyle, tests, Effect, React, theming, UI text and product copy.",
   "keywords": [
     "effect",
