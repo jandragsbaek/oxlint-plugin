@@ -20,6 +20,7 @@ describe("jandragsbaek/no-float-noise-oracle", () => {
         expect(roundTrip(0.9999999999999999)).toBe(expected);
         const boundary = 0.30000000000000004;
         assert.ok(isBoundary(input), \`Boundary \${0.9999999999999999}\`);
+        assert.isString(value, \`Boundary \${0.9999999999999999}\`);
       });
     `,
   );

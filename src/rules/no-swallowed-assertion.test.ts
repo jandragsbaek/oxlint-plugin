@@ -39,6 +39,13 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
         } catch {
           retry();
         }
+        try {
+          return (async () => {
+            expect(await load()).toBe(1);
+          })();
+        } catch {
+          retry();
+        }
       });
     `,
   );
@@ -65,14 +72,22 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
     "reports an assertion in a function the try calls right away",
     `
       import { expect, it } from "vitest";
-      it("parses", () => {
+      it("parses", async () => {
         try {
           (() => expect(parse("x")).toBe(1))();
         } catch {
           retry();
         }
+        try {
+          await (async () => expect(await load()).toBe(2))();
+        } catch {
+          retry();
+        }
       });
     `,
+    (output) => {
+      assert.equal(output.match(/no-swallowed-assertion/g)?.length, 2);
+    },
   );
 
   rule.invalid(

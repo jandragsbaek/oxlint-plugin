@@ -170,10 +170,14 @@ const FUNCTION_TYPES = new Set([
   "FunctionExpression",
 ]);
 
-const isCalledRightAway = (fn: ESTree.Node) =>
-  fn.parent !== null &&
-  fn.parent.type === "CallExpression" &&
-  Option.exists(unwrapExpression(fn.parent.callee), (callee) => callee === fn);
+const isAsync = (fn: ESTree.Node) => "async" in fn && fn.async;
+
+const isCalledRightAway = (fn: ESTree.Node) => {
+  const call = fn.parent;
+  if (call === null || call.type !== "CallExpression") return false;
+  if (!Option.exists(unwrapExpression(call.callee), (callee) => callee === fn)) return false;
+  return !isAsync(fn) || call.parent?.type === "AwaitExpression";
+};
 
 export function* descendantsOutsideFunctions(node: ESTree.Node): Generator<ESTree.Node> {
   for (const child of children(node)) {
@@ -227,12 +231,35 @@ const comparisonSides = (node: unknown): Option.Option<AssertionSides> =>
       : Option.none(),
   );
 
+const ASSERT_METHODS_WITH_AN_EXPECTED_VALUE = new Set([
+  "approximately",
+  "closeTo",
+  "deepEqual",
+  "deepInclude",
+  "deepStrictEqual",
+  "equal",
+  "include",
+  "isAbove",
+  "isAtLeast",
+  "isAtMost",
+  "isBelow",
+  "lengthOf",
+  "notDeepEqual",
+  "notDeepStrictEqual",
+  "notEqual",
+  "notInclude",
+  "notStrictEqual",
+  "sameDeepMembers",
+  "sameMembers",
+  "strictEqual",
+]);
+
 export const assertionSides = (assertion: Assertion): AssertionSides => {
   if (assertion.kind === "expect") {
     return { actual: assertion.actual, expected: assertion.expected };
   }
   const [first, second] = assertion.args;
-  if (!ASSERT_METHODS_THAT_CHECK_ONE_VALUE.has(assertion.method)) {
+  if (ASSERT_METHODS_WITH_AN_EXPECTED_VALUE.has(assertion.method)) {
     return { actual: Option.fromNullishOr(first), expected: second === undefined ? [] : [second] };
   }
   return Option.getOrElse(comparisonSides(first), () => ({

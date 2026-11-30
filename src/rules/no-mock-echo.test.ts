@@ -35,6 +35,9 @@ describe("jandragsbaek/no-mock-echo", () => {
         const parse = vi.spyOn(parser, "parse");
         parser.parse("1");
         expect(parse.mock.results[0]?.value).toBe(1);
+        const fake = vi.fn();
+        fake.mockReturnValue(2);
+        expect(fake[mock][results]).toBe(200);
         expect(await vi.mocked(fetchUser)("2")).toEqual({ name: "Bo" });
       });
     `,

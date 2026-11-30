@@ -87,13 +87,20 @@ const valueUnderTest = (assertion: Assertion): Option.Option<ESTree.Node> => {
   );
 };
 
+const staticMemberName = (node: unknown): Option.Option<string> =>
+  Option.flatMap(unwrapExpression(node), (value) =>
+    value.type === "MemberExpression" && !value.computed
+      ? getPropertyName(value.property)
+      : Option.none(),
+  );
+
 const mockResultsReceiver = (node: ESTree.Node): Option.Option<ESTree.Node> =>
   Option.fromNullishOr(
     [node, ...descendants(node)].find(
       (child) =>
+        Option.exists(staticMemberName(child), (name) => name === "results") &&
         child.type === "MemberExpression" &&
-        Option.exists(getPropertyName(child.property), (name) => name === "results") &&
-        Option.exists(memberName(child.object), (name) => name === "mock"),
+        Option.exists(staticMemberName(child.object), (name) => name === "mock"),
     ),
   ).pipe(
     Option.flatMap((results) =>
