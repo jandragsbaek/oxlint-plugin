@@ -89,7 +89,8 @@ people write them too. `tests` rejects the forms that a single file shows:
 - A test with no assertion (`vitest/expect-expect`; `assert` and `assert.*` count).
 - A value compared with itself, or a literal with a literal: `expect(user).toEqual(user)`,
   `expect(true).toBe(true)`, `toHaveLength(list.length)` (`no-tautological-assertion`). A
-  call such as `expect(f(1)).toBe(f(1))` passes: two calls can give different values.
+  call or a property read such as `expect(f(1)).toBe(f(1))` passes: two reads can give
+  different values.
 - A matcher that passes for any value: `toMatchObject({})`, a RegExp in `toMatchObject`, a
   `.length` `>= 0`, `typeof x` checked for truthiness (`no-vacuous-matcher`), and `toBeDefined`, `toBeTruthy`, `toBeFalsy`, `not.toBeNull`,
   `not.toBeUndefined` (`vitest/no-restricted-matchers`).

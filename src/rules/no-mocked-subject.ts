@@ -16,15 +16,16 @@ const INDEX_MODULE = /[/\\]index$/u;
 const MESSAGE =
   "This test file mocks the module it tests, so it tests the mock. Mock only the dependencies of the subject.";
 
-const withoutIndex = (path: string) => path.replace(INDEX_MODULE, "");
+const subjectOfTestFile = (filename: string) => filename.replace(TEST_SUFFIX, "");
 
-const subjectOfTestFile = (filename: string) => withoutIndex(filename.replace(TEST_SUFFIX, ""));
+const isSubject = (resolved: string, subject: string) =>
+  resolved === subject || (INDEX_MODULE.test(subject) && resolved === NodePath.dirname(subject));
 
 const resolvedMockPath = (filename: string, path: string): Option.Option<string> => {
   if (!RELATIVE_MODULE.test(path)) return Option.none();
   const [withoutQuery = ""] = path.split("?");
   const resolved = NodePath.resolve(NodePath.dirname(filename), withoutQuery);
-  return Option.some(withoutIndex(resolved.replace(MODULE_EXTENSION, "")));
+  return Option.some(resolved.replace(MODULE_EXTENSION, ""));
 };
 
 const mockedPath = (argument: unknown): Option.Option<string> =>
@@ -71,7 +72,7 @@ export default defineRule({
         const mocked = Option.flatMap(mockedPath(path), (value) =>
           resolvedMockPath(context.filename, value),
         );
-        if (Option.exists(mocked, (resolved) => resolved === subject)) {
+        if (Option.exists(mocked, (resolved) => isSubject(resolved, subject))) {
           context.report({ node, message: MESSAGE });
         }
       },

@@ -170,9 +170,14 @@ const FUNCTION_TYPES = new Set([
   "FunctionExpression",
 ]);
 
+const isCalledRightAway = (fn: ESTree.Node) =>
+  fn.parent !== null &&
+  fn.parent.type === "CallExpression" &&
+  Option.exists(unwrapExpression(fn.parent.callee), (callee) => callee === fn);
+
 export function* descendantsOutsideFunctions(node: ESTree.Node): Generator<ESTree.Node> {
   for (const child of children(node)) {
-    if (FUNCTION_TYPES.has(child.type)) continue;
+    if (FUNCTION_TYPES.has(child.type) && !isCalledRightAway(child)) continue;
     yield child;
     yield* descendantsOutsideFunctions(child);
   }
@@ -200,21 +205,40 @@ export interface AssertionSides {
   readonly expected: ReadonlyArray<ESTree.Node>;
 }
 
+export const ASSERT_METHODS_THAT_CHECK_ONE_VALUE: ReadonlySet<string> = new Set([
+  "",
+  "exists",
+  "isDefined",
+  "isFalse",
+  "isNotNull",
+  "isNotOk",
+  "isNull",
+  "isOk",
+  "isTrue",
+  "isUndefined",
+  "notOk",
+  "ok",
+]);
+
+const comparisonSides = (node: unknown): Option.Option<AssertionSides> =>
+  Option.flatMap(unwrapExpression(node), (value) =>
+    value.type === "BinaryExpression" && COMPARISON_OPERATORS.has(value.operator)
+      ? Option.some({ actual: Option.some<ESTree.Node>(value.left), expected: [value.right] })
+      : Option.none(),
+  );
+
 export const assertionSides = (assertion: Assertion): AssertionSides => {
   if (assertion.kind === "expect") {
     return { actual: assertion.actual, expected: assertion.expected };
   }
-  const [first, ...rest] = assertion.args;
-  const comparison = unwrapExpression(first);
-  if (
-    rest.length === 0 &&
-    Option.isSome(comparison) &&
-    comparison.value.type === "BinaryExpression" &&
-    COMPARISON_OPERATORS.has(comparison.value.operator)
-  ) {
-    return { actual: Option.some(comparison.value.left), expected: [comparison.value.right] };
+  const [first, second] = assertion.args;
+  if (!ASSERT_METHODS_THAT_CHECK_ONE_VALUE.has(assertion.method)) {
+    return { actual: Option.fromNullishOr(first), expected: second === undefined ? [] : [second] };
   }
-  return { actual: Option.fromNullishOr(first), expected: rest };
+  return Option.getOrElse(comparisonSides(first), () => ({
+    actual: Option.fromNullishOr(first),
+    expected: [],
+  }));
 };
 
 export const isLiteralValue = (node: unknown): boolean => {

@@ -19,6 +19,7 @@ describe("jandragsbaek/no-mocked-subject", () => {
       vi.mock("cart");
       vi.mock("./dependency/cart");
       vi.mock("@/cart");
+      vi.mock("./cart/index.ts");
       vi.mock("./cart", async (importOriginal) => ({ ...(await importOriginal()), now: vi.fn() }));
       vi.mock(import("./tax"));
     `,
@@ -51,9 +52,10 @@ describe("jandragsbaek/no-mocked-subject", () => {
       import { vi } from "vitest";
       vi.mock("../cart");
       vi.mock(".");
+      vi.mock("./index.ts");
     `,
     (output) => {
-      assert.equal(output.match(/no-mocked-subject/g)?.length, 2);
+      assert.equal(output.match(/no-mocked-subject/g)?.length, 3);
     },
   );
 });

@@ -5,7 +5,7 @@
 ### Breaking
 
 - `tests` rejects [bogus tests](README.md#bogus-tests), tests that cannot fail. New rules:
-  - `jandragsbaek/no-tautological-assertion`: a value compared with itself (no calls), or a
+  - `jandragsbaek/no-tautological-assertion`: a name compared with itself, or a
     literal with a literal.
   - `jandragsbaek/no-vacuous-matcher`: `toMatchObject({})`, a RegExp in `toMatchObject` (it
     matches any value), a `.length` `>= 0`, `typeof` checked for truthiness.

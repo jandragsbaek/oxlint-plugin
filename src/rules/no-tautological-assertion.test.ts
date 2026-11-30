@@ -19,6 +19,7 @@ describe("jandragsbaek/no-tautological-assertion", () => {
         expect(createId()).not.toBe(createId());
         expect(nextId()).toBe(nextId());
         expect(format(user)).toEqual(format(user));
+        expect(cursor.next).toBe(cursor.next);
         expect(items).toHaveLength(other.length);
         assert.strictEqual(total([2]), 2);
         assert.isTrue(isValid(input));
@@ -38,7 +39,7 @@ describe("jandragsbaek/no-tautological-assertion", () => {
     `
       import { expect, it } from "vitest";
       it("formats", () => {
-        expect(user.name).toEqual(user .name);
+        expect(user).toEqual( user );
         expect(list).toHaveLength(list.length);
         expect(count).toBeGreaterThanOrEqual(count);
       });
@@ -73,7 +74,7 @@ describe("jandragsbaek/no-tautological-assertion", () => {
         assert(true);
         assert.isTrue(true);
         assert.strictEqual(result, result);
-        assert.deepStrictEqual([1], [1]);
+        assert.deepStrictEqual(list, list);
       });
     `,
     (output) => {

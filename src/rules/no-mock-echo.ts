@@ -1,7 +1,13 @@
 import { defineRule, type ESTree } from "@oxlint/plugins";
 import * as Option from "effect/Option";
 
-import { calleeRoot, isTestFile, parseAssertion, type Assertion } from "../test-assertions.ts";
+import {
+  calleeRoot,
+  descendants,
+  isTestFile,
+  parseAssertion,
+  type Assertion,
+} from "../test-assertions.ts";
 import { getPropertyName, unwrapExpression } from "../utils.ts";
 
 const MOCK_ROOTS = new Set(["jest", "vi"]);
@@ -81,8 +87,23 @@ const valueUnderTest = (assertion: Assertion): Option.Option<ESTree.Node> => {
   );
 };
 
-const readsMockResults = (node: ESTree.Node, text: SourceText) =>
-  /\.mock\.results\b/u.test(normalized(text(node)));
+const mockResultsReceiver = (node: ESTree.Node): Option.Option<ESTree.Node> =>
+  Option.fromNullishOr(
+    [node, ...descendants(node)].find(
+      (child) =>
+        child.type === "MemberExpression" &&
+        Option.exists(getPropertyName(child.property), (name) => name === "results") &&
+        Option.exists(memberName(child.object), (name) => name === "mock"),
+    ),
+  ).pipe(
+    Option.flatMap((results) =>
+      results.type === "MemberExpression" ? Option.some(results.object) : Option.none(),
+    ),
+    Option.flatMap(unwrapExpression),
+    Option.flatMap((mock) =>
+      mock.type === "MemberExpression" ? Option.some(mock.object) : Option.none(),
+    ),
+  );
 
 export default defineRule({
   meta: {
@@ -114,8 +135,9 @@ export default defineRule({
 
         const value = Option.flatMap(parseAssertion(node), valueUnderTest);
         if (Option.isNone(value)) return;
-        if (readsMockResults(value.value, text)) {
-          context.report({ node, message: MESSAGE });
+        const receiver = mockResultsReceiver(value.value);
+        if (Option.isSome(receiver)) {
+          candidates.push({ node, callee: mockTargetText(receiver.value, text) });
         } else if (value.value.type === "CallExpression") {
           candidates.push({ node, callee: mockTargetText(value.value.callee, text) });
         }

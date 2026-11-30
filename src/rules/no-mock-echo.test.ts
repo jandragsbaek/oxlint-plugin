@@ -32,6 +32,9 @@ describe("jandragsbaek/no-mock-echo", () => {
       it("observes", async () => {
         vi.spyOn(subject, "run");
         expect(subject.run()).toBe(4);
+        const parse = vi.spyOn(parser, "parse");
+        parser.parse("1");
+        expect(parse.mock.results[0]?.value).toBe(1);
         expect(await vi.mocked(fetchUser)("2")).toEqual({ name: "Bo" });
       });
     `,

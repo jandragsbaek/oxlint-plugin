@@ -62,6 +62,20 @@ describe("jandragsbaek/no-swallowed-assertion", () => {
   );
 
   rule.invalid(
+    "reports an assertion in a function the try calls right away",
+    `
+      import { expect, it } from "vitest";
+      it("parses", () => {
+        try {
+          (() => expect(parse("x")).toBe(1))();
+        } catch {
+          retry();
+        }
+      });
+    `,
+  );
+
+  rule.invalid(
     "reports the assert form",
     `
       import { assert, it } from "@effect/vitest";
