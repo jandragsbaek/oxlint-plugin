@@ -60,7 +60,7 @@ describe(RULE, () => {
   );
 
   rule.valid(
-    "allows coverage, test-environment and source-map pragmas",
+    "allows coverage, test-environment, source-map and security-scanner pragmas",
     `
       /* v8 ignore next */
       /* c8 ignore next 3 */
@@ -70,6 +70,10 @@ describe(RULE, () => {
       // @refresh reset
       // quarantine: #1234 flakes on Windows until the pty fix lands
       export const value = 1;
+      // nosemgrep: detect-redos -- linear: one character class, repeated once
+      export const rule = /^a+$/u;
+      // nosem
+      export const other = 2;
       //# ${SOURCE_MAP_SPLIT_TO_HIDE_IT_FROM_VITEST}=fixture.js.map
     `,
   );
@@ -124,6 +128,11 @@ export const value = 1;
   );
 
   rule.invalid("reports a JSDoc @deprecated tag", `/** @deprecated use total */\nexport {};`);
+
+  rule.invalid(
+    "reports a word that only starts like nosem",
+    `// nosemantic meaning here\nexport {};`,
+  );
 
   rule.invalid("reports a TODO, even with an issue link", `// TODO(#12): drop this\nexport {};`);
 

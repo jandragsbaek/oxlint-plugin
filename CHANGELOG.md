@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- `no-explanatory-comments` allows `nosemgrep` and `nosem`, the comments that make Semgrep and
+  Opengrep skip a finding. Give the reason after `--`, as in
+  `// nosemgrep: detect-redos -- linear: each repeat starts with a "|"`.
+
 ## 0.7.0
 
 ### Breaking

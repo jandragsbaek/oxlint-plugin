@@ -357,6 +357,7 @@ The code explains itself: names, types, small functions and tests carry what a c
   - coverage: `v8 ignore`, `c8 ignore`, `istanbul ignore`, `node:coverage`
   - tests and editors: `@vitest-environment`, `@jest-environment`, `@refresh reset`, `cspell:`,
     and `quarantine: #<issue>` above a skipped test (read by `no-test-timeout-or-unreasoned-skip`)
+  - security scanners: `nosemgrep` and `nosem`, which Semgrep and Opengrep read
 
 Everything else fails: JSDoc, TODOs, section headers and "why" comments. A suppression's reason
 goes in the directive, after `--`.
