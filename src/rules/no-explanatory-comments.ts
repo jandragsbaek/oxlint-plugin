@@ -21,6 +21,7 @@ const TOOL_DIRECTIVES = [
     "u",
   ),
   /^quarantine:\s*#\d+(?!\w)/u,
+  new RegExp(String.raw`^nosem(?:grep)?${END}`, "u"),
 ];
 const LICENSE_NOTICE_LINE =
   /^[\s*]*(?:copyright\b|©|\(c\)\s|SPDX-License-Identifier:|@license\b|Permission is hereby granted\b|Licensed under\b)/imu;
