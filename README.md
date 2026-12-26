@@ -54,7 +54,7 @@ them all.
 | `effect`                      | Projects on [Effect](https://effect.website). `prefer-effect-fn` is off in test files, and three `pedantic` rules that misread Effect code are off.                                                |
 | `react`                       | React projects. Strict hook and render rules, and `no-unreasoned-state-sync`.                                                                                                                      |
 | `reactCompiler({ files })`    | Files the React Compiler compiles. The compiler owns memoization. Use with `react`.                                                                                                                |
-| `productCopy({ files })`      | Code that holds text users or agents read: no em dashes.                                                                                                                                           |
+| `productCopy({ files })`      | Code that holds text users or agents read: no em dashes, and no "1 years".                                                                                                                         |
 | `uiText({ files, message })`  | Interface code with i18n catalogs: no inline JSX text. `message` tells the reader where the catalogs are.                                                                                          |
 | `theming({ files, message })` | Interface code with themes: no color literals (hex, `rgb()`, `oklch()` and the like); colors come from theme tokens. `message` names the tokens.                                                   |
 
@@ -104,6 +104,8 @@ people write them too. `tests` rejects the forms that a single file shows:
   mocks the module it tests, by relative path (`no-mocked-subject`).
 - An expected value with floating-point rounding noise, such as `toBe(0.30000000000000004)`:
   the test copied the output (`no-float-noise-oracle`).
+- A text that is checked only for what it lacks (`no-absence-only-assertion`), and an order check on
+  two `indexOf` results (`no-index-order-oracle`): both pass when the text is missing.
 - An assertion that a `catch` swallows (`no-swallowed-assertion`) or that runs only in a `catch`
   or an `if` (`vitest/no-conditional-expect`).
 - `toThrow()` with no message (`vitest/require-to-throw-message`), `toHaveBeenCalled()` with no
@@ -312,12 +314,16 @@ why each rule exists, with bad and good code. A test runs Oxlint on every exampl
 | `max-file-lines`                     | Files longer than 500 lines (option `max`). A file that must stay long says why: `/* oxlint-disable jandragsbaek/max-file-lines -- <why> */`. |
 | `max-file-lines-hard`                | Files longer than 750 lines (option `max`). No disable directive silences it: split the file.                                                 |
 | `namespace-node-imports`             | Node built-ins imported other than as a namespace with the canonical name (`import * as NodeFS from "node:fs"`).                              |
+| `no-absence-only-assertion`          | A text that a test checks only for what it does not contain; an error page passes.                                                            |
+| `no-cleanup-after-await`             | An `await` that can skip the rest of a `finally`, or hide the error that a `catch` rethrows.                                                  |
 | `no-constant-test`                   | Tests that call no code and check only data the test made or a relation between constants.                                                    |
+| `no-date-parse-validation`           | `isNaN(Date.parse(text))` as a date check; it accepts 30 February.                                                                            |
 | `no-dom-test-environment`            | Per-file Vitest environment pragmas and DOM emulator imports (jsdom, happy-dom).                                                              |
 | `no-em-dash-copy`                    | Em dashes in strings and JSX text.                                                                                                            |
 | `no-explanatory-comments`            | Every comment except a license header at the top of the file and tool directives. See [Comments](#comments).                                  |
 | `no-float-noise-oracle`              | Expected values with floating-point rounding noise, such as `toBe(0.30000000000000004)`.                                                      |
 | `no-hookless-use-function`           | `use*` functions that call no hook; the React Compiler skips them.                                                                            |
+| `no-index-order-oracle`              | Order checks that compare two `indexOf` results; a missing text gives -1 and passes.                                                          |
 | `no-inline-schema-compile`           | Effect Schema decoders and encoders compiled inside function bodies.                                                                          |
 | `no-manual-effect-runtime-in-tests`  | Effect runtimes made or run by hand in tests; use `@effect/vitest`.                                                                           |
 | `no-manual-memo`                     | `useMemo`, `useCallback` and memo directives where the React Compiler memoizes.                                                               |
@@ -326,10 +332,12 @@ why each rule exists, with bad and good code. A test runs Oxlint on every exampl
 | `no-polling-loop-in-tests`           | Test loops that spin on ticks until a condition holds.                                                                                        |
 | `no-raw-color`                       | Color literals (hex, `rgb()`, `oklch()` and the like) in code; colors come from theme tokens.                                                 |
 | `no-real-time-wait-in-tests`         | Real-clock waits in tests.                                                                                                                    |
+| `no-split-character-excerpt`         | Excerpts cut with `slice` before an ellipsis; they can cut an emoji in half.                                                                  |
 | `no-swallowed-assertion`             | Assertions in a `try` whose `catch` neither rethrows nor asserts.                                                                             |
 | `no-tautological-assertion`          | Assertions that compare a value with itself, or a literal with a literal.                                                                     |
 | `no-test-in-loop`                    | Tests declared in a `for` loop; use `.each`.                                                                                                  |
 | `no-test-timeout-or-unreasoned-skip` | Per-test timeouts and retries, and skipped or focused tests with no tracking issue.                                                           |
+| `no-uncounted-plural`                | A count before a plural unit of time with no case for one, such as "1 years" (option `nouns`).                                                |
 | `no-unreasoned-state-sync`           | Every React effect hook, until a suppression above it says what it keeps in step.                                                             |
 | `no-unscoped-has`                    | Tailwind `has-[...]` variants not anchored to a class, attribute, id or tag.                                                                  |
 | `no-untranslated-ui-text`            | JSX text and user-facing attributes that are not read from a catalog.                                                                         |
@@ -337,6 +345,7 @@ why each rule exists, with bad and good code. A test runs Oxlint on every exampl
 | `no-wall-clock-in-tests`             | `Date.now()`, `new Date()`, `performance.now()` and `process.hrtime` in tests.                                                                |
 | `prefer-catch-tags`                  | `Effect.catchTag`; use `Effect.catchTags`.                                                                                                    |
 | `prefer-effect-fn`                   | Functions that return `Effect.gen`; use `Effect.fn`.                                                                                          |
+| `prefer-returned-cleanup`            | A variable that only carries a cleanup from a setup hook to its teardown hook.                                                                |
 | `require-suppression-reason`         | Lint and type-checker suppressions with no reason in the directive itself.                                                                    |
 
 ### Comments

@@ -26,6 +26,13 @@ import noUnreasonedStateSync from "./rules/no-unreasoned-state-sync.ts";
 import noUnscopedHas from "./rules/no-unscoped-has.ts";
 import noUntranslatedUiText from "./rules/no-untranslated-ui-text.ts";
 import noWallClockInTests from "./rules/no-wall-clock-in-tests.ts";
+import noIndexOrderOracle from "./rules/no-index-order-oracle.ts";
+import noAbsenceOnlyAssertion from "./rules/no-absence-only-assertion.ts";
+import preferReturnedCleanup from "./rules/prefer-returned-cleanup.ts";
+import noDateParseValidation from "./rules/no-date-parse-validation.ts";
+import noSplitCharacterExcerpt from "./rules/no-split-character-excerpt.ts";
+import noCleanupAfterAwait from "./rules/no-cleanup-after-await.ts";
+import noUncountedPlural from "./rules/no-uncounted-plural.ts";
 import preferCatchTags from "./rules/prefer-catch-tags.ts";
 import preferEffectFn from "./rules/prefer-effect-fn.ts";
 import requireSuppressionReason from "./rules/require-suppression-reason.ts";
@@ -61,6 +68,13 @@ export default definePlugin({
     "no-unscoped-has": noUnscopedHas,
     "no-untranslated-ui-text": noUntranslatedUiText,
     "no-wall-clock-in-tests": noWallClockInTests,
+    "no-index-order-oracle": noIndexOrderOracle,
+    "no-absence-only-assertion": noAbsenceOnlyAssertion,
+    "prefer-returned-cleanup": preferReturnedCleanup,
+    "no-date-parse-validation": noDateParseValidation,
+    "no-split-character-excerpt": noSplitCharacterExcerpt,
+    "no-cleanup-after-await": noCleanupAfterAwait,
+    "no-uncounted-plural": noUncountedPlural,
     "prefer-catch-tags": preferCatchTags,
     "prefer-effect-fn": preferEffectFn,
     "require-suppression-reason": requireSuppressionReason,
