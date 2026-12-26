@@ -13,7 +13,10 @@ The test also fails when a rule has no bad and good example here.
 - [Files, comments and imports](#files-comments-and-imports)
   - [`max-file-lines`](#max-file-lines)
   - [`max-file-lines-hard`](#max-file-lines-hard)
+  - [`no-cleanup-after-await`](#no-cleanup-after-await)
+  - [`no-date-parse-validation`](#no-date-parse-validation)
   - [`no-explanatory-comments`](#no-explanatory-comments)
+  - [`no-split-character-excerpt`](#no-split-character-excerpt)
   - [`require-suppression-reason`](#require-suppression-reason)
   - [`namespace-node-imports`](#namespace-node-imports)
   - [`no-unscoped-has`](#no-unscoped-has)
@@ -23,11 +26,14 @@ The test also fails when a rule has no bad and good example here.
   - [`no-real-time-wait-in-tests`](#no-real-time-wait-in-tests)
   - [`no-wall-clock-in-tests`](#no-wall-clock-in-tests)
   - [`no-test-in-loop`](#no-test-in-loop)
+  - [`prefer-returned-cleanup`](#prefer-returned-cleanup)
   - [`no-test-timeout-or-unreasoned-skip`](#no-test-timeout-or-unreasoned-skip)
 - [Tests that cannot fail](#tests-that-cannot-fail)
   - [`no-tautological-assertion`](#no-tautological-assertion)
   - [`no-vacuous-matcher`](#no-vacuous-matcher)
+  - [`no-absence-only-assertion`](#no-absence-only-assertion)
   - [`no-constant-test`](#no-constant-test)
+  - [`no-index-order-oracle`](#no-index-order-oracle)
   - [`no-mock-echo`](#no-mock-echo)
   - [`no-mocked-subject`](#no-mocked-subject)
   - [`no-float-noise-oracle`](#no-float-noise-oracle)
@@ -43,6 +49,7 @@ The test also fails when a rule has no bad and good example here.
   - [`no-manual-memo`](#no-manual-memo)
 - [Product copy, UI text and theming](#product-copy-ui-text-and-theming)
   - [`no-em-dash-copy`](#no-em-dash-copy)
+  - [`no-uncounted-plural`](#no-uncounted-plural)
   - [`no-untranslated-ui-text`](#no-untranslated-ui-text)
   - [`no-raw-color`](#no-raw-color)
 
@@ -121,6 +128,54 @@ export const priceCents = (item: keyof typeof PRICES_CENTS) => PRICES_CENTS[item
 The option `max` sets the cap. Keep it above the `max` of `max-file-lines`, so that a reasoned
 directive has room to work.
 
+### `no-cleanup-after-await`
+
+Preset: `recommended`. It rejects an `await` in a `finally` that has more lines after it, and an unhandled `await` in a `catch` before the caught error is rethrown. Test files are free: the test
+runner reports a failed teardown.
+
+**Why.** A cleanup step can fail too, often for the same reason as the work: the connection is gone. An
+`await` that fails in a `finally` skips every line after it, so the connection is never released and
+the process hangs with no message. One that fails in a `catch` replaces the error that says what
+went wrong. Release first, or give the step its own error handler.
+
+```ts bad
+const connection = await pool.connect();
+try {
+  await migrate(connection);
+} catch (error) {
+  await connection.query("ROLLBACK");
+  throw error;
+} finally {
+  await connection.query("SELECT pg_advisory_unlock_all()");
+  connection.release();
+}
+```
+
+```ts good
+const connection = await pool.connect();
+try {
+  await migrate(connection);
+} finally {
+  connection.release(true);
+}
+```
+
+### `no-date-parse-validation`
+
+Preset: `recommended`. It rejects `isNaN(Date.parse(text))` and `isNaN(new Date(text))` as a check that a date is real.
+
+**Why.** `Date` rolls a day that does not exist over to the next month: `2023-02-30` becomes 2 March. The
+check passes, the text `2023-02-30` moves on as a real date, and a database or a schema further
+down throws. A schema or `Temporal` refuses the day at the boundary.
+
+```ts bad
+const isRealDay = (text: string) => !Number.isNaN(Date.parse(text));
+```
+
+```ts good
+const isRealDay = (text: string) => z.iso.date().safeParse(text).success;
+```
+
 ### `no-explanatory-comments`
 
 Preset: `recommended`. It rejects every comment except a license header at the top of the file and
@@ -155,6 +210,26 @@ export const totalPriceCents = (items: ReadonlyArray<{ priceCents: number }>) =>
 
 Tool directives stay: lint and type-checker suppressions, formatter, coverage and bundler hints. The
 README lists them all.
+
+### `no-split-character-excerpt`
+
+Preset: `recommended`. It rejects a `slice`, `substring` or `substr` of a text right before an ellipsis.
+
+**Why.** `slice` counts UTF-16 units, and most emoji are two of them. An excerpt that ends in the middle of
+one shows the replacement character. It happens only for some texts, so nobody sees it in review.
+`Intl.Segmenter` cuts between the characters that a reader sees; `Array.from` cuts between code
+points.
+
+```ts bad
+const excerpt = (text: string) => (text.length > 200 ? `${text.slice(0, 200)}…` : text);
+```
+
+```ts good
+const excerpt = (text: string) => {
+  const characters = Array.from(text);
+  return characters.length > 200 ? `${characters.slice(0, 200).join("")}…` : text;
+};
+```
 
 ### `require-suppression-reason`
 
@@ -478,6 +553,27 @@ it.each([
 A loop inside a test body passes. `it.effect.each` and `describe.each` work the same way. Files that
 use `node:test`, which has no `.each`, are skipped.
 
+### `prefer-returned-cleanup`
+
+Preset: `tests`. It rejects a `let` that only carries a cleanup function from `beforeAll` to `afterAll`, or from `beforeEach` to `afterEach`.
+
+**Why.** Vitest runs the function that a setup hook returns as its cleanup. The variable, its empty start
+value and the second hook add nothing, and they are copied into every test file that uses the
+fixture. A returned cleanup runs after the teardown hooks of the same file, so keep the second hook
+when its order matters, and say so in the suppression.
+
+```ts bad file=example.test.ts
+let restoreFetch = () => {};
+beforeAll(() => {
+  restoreFetch = installFakeServer();
+});
+afterAll(() => restoreFetch());
+```
+
+```ts good file=example.test.ts
+beforeAll(() => installFakeServer());
+```
+
 ### `no-test-timeout-or-unreasoned-skip`
 
 Preset: `tests`. It rejects per-test timeouts and retries, and a skipped or focused test with no
@@ -607,6 +703,30 @@ it("rejects zip64 archives", async () => {
 });
 ```
 
+### `no-absence-only-assertion`
+
+Preset: `tests`. It rejects a text that a test checks only with `not.toContain`, `not.toMatch` or their `assert` forms.
+
+**Why.** An empty page contains no secret, and neither does an error page. So a test that only checks what a
+text lacks stays green when the page breaks, and when the guard it names is gone but the page fails
+for another reason. One assertion on what the right text does contain makes the absence mean
+something.
+
+```ts bad file=example.test.ts
+it("hides a private note", async () => {
+  const page = await read("/notes");
+  expect(page).not.toContain("Private note");
+});
+```
+
+```ts good file=example.test.ts
+it("hides a private note", async () => {
+  const page = await read("/notes");
+  expect(page).toContain("Shared note");
+  expect(page).not.toContain("Private note");
+});
+```
+
 ### `no-constant-test`
 
 Preset: `tests`. Rejects a test that calls no code and checks only data that it made, or a
@@ -646,6 +766,26 @@ NodeAssert.ok(PAGE_SIZE_MAX <= BATCH_SIZE_MAX, "a page fits in a batch");
 
 A test that pins an imported value to a literal, such as `expect(DEFAULT_TIMEOUT_MS).toBe(30_000)`,
 passes. It is a contract: it fails when someone changes a default by accident.
+
+### `no-index-order-oracle`
+
+Preset: `tests`. It rejects an order check that compares two `indexOf`, `search` or `findIndex` results.
+
+**Why.** `indexOf` gives -1 for a text that is missing, and -1 is smaller than every position. So the check
+"the safety rule comes first" passes when the safety rule is deleted. Assert the texts in their
+order, or prove first that the earlier one is there.
+
+```ts bad file=example.test.ts
+it("puts the safety rule first", () => {
+  expect(guide.indexOf("Never share")).toBeLessThan(guide.indexOf("How to start"));
+});
+```
+
+```ts good file=example.test.ts
+it("puts the safety rule first", () => {
+  expect(guide.match(/Never share|How to start/gu)).toEqual(["Never share", "How to start"]);
+});
+```
 
 ### `no-mock-echo`
 
@@ -1074,6 +1214,21 @@ Good:
 
 ```tsx good
 export const SyncError = () => <p>Sync failed. Check your connection and try again.</p>;
+```
+
+### `no-uncounted-plural`
+
+Preset: `productCopy({ files })`. It rejects a template with a count before a plural unit of time (`years`, `days`, `minutes` and so on) when the function has no case for one. The option `nouns` replaces the list.
+
+**Why.** A count is 1 sooner or later, and then the page says "1 years old". Tests rarely use 1, so readers
+find it first.
+
+```ts bad
+const age = (years: number) => `${years} years old`;
+```
+
+```ts good
+const age = (years: number) => (years === 1 ? "1 year old" : `${years} years old`);
 ```
 
 ### `no-untranslated-ui-text`

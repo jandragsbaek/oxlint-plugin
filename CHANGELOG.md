@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0
+
+Seven rules from an audit of a server whose code was mostly written by agents. Each one found a
+confirmed bug, a test that could not fail, or the largest copied block there.
+
+### Breaking
+
+- `recommended` turns on `no-cleanup-after-await`, `no-date-parse-validation` and
+  `no-split-character-excerpt`.
+- `tests` turns on `no-absence-only-assertion`, `no-index-order-oracle` and
+  `prefer-returned-cleanup`.
+- `productCopy` turns on `no-uncounted-plural`. Its option `nouns` replaces the units of time that it
+  checks.
+
 ## 0.7.1
 
 - `no-explanatory-comments` allows `nosemgrep` and `nosem`, the comments that make Semgrep and

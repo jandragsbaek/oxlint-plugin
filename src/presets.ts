@@ -67,7 +67,10 @@ export const recommended: OxlintConfig = {
     "jandragsbaek/max-file-lines": "error",
     "jandragsbaek/max-file-lines-hard": "error",
     "jandragsbaek/namespace-node-imports": "error",
+    "jandragsbaek/no-cleanup-after-await": "error",
+    "jandragsbaek/no-date-parse-validation": "error",
     "jandragsbaek/no-explanatory-comments": "error",
+    "jandragsbaek/no-split-character-excerpt": "error",
     "jandragsbaek/no-unscoped-has": "error",
     "jandragsbaek/require-suppression-reason": "error",
   },
@@ -187,9 +190,11 @@ export const tests: OxlintConfig = {
   plugins: ["vitest"],
   jsPlugins,
   rules: {
+    "jandragsbaek/no-absence-only-assertion": "error",
     "jandragsbaek/no-constant-test": "error",
     "jandragsbaek/no-dom-test-environment": "error",
     "jandragsbaek/no-float-noise-oracle": "error",
+    "jandragsbaek/no-index-order-oracle": "error",
     "jandragsbaek/no-mock-echo": "error",
     "jandragsbaek/no-mocked-subject": "error",
     "jandragsbaek/no-polling-loop-in-tests": "error",
@@ -200,6 +205,7 @@ export const tests: OxlintConfig = {
     "jandragsbaek/no-test-timeout-or-unreasoned-skip": "error",
     "jandragsbaek/no-vacuous-matcher": "error",
     "jandragsbaek/no-wall-clock-in-tests": "error",
+    "jandragsbaek/prefer-returned-cleanup": "error",
   },
   overrides: [
     {
@@ -293,7 +299,12 @@ export const reactCompiler = (scope: FileScope): OxlintConfig => ({
 
 export const productCopy = (scope: FileScope): OxlintConfig => ({
   jsPlugins,
-  overrides: [scoped(scope, { "jandragsbaek/no-em-dash-copy": "error" })],
+  overrides: [
+    scoped(scope, {
+      "jandragsbaek/no-em-dash-copy": "error",
+      "jandragsbaek/no-uncounted-plural": "error",
+    }),
+  ],
 });
 
 export const uiText = (scope: FileScope & { readonly message?: string }): OxlintConfig => ({
